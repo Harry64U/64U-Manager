@@ -271,8 +271,11 @@ class Storage:
         self.destination(self.listing(parent), name)
         return parent + '/' + name
 
-    def staged(self, parent, name, write, verify, approved=None, directory=False):
+    def staged(self, parent, name, write, verify, approved=None, directory=False, *, suffix='', before_replace=None):
         temporary = self.unique(parent, 'staging', name, directory)
+        if suffix:
+            temporary += suffix
+            self.destination(self.listing(parent), temporary.rsplit('/', 1)[1])
         target = parent + '/' + name
         created = []
         backup = None
@@ -287,6 +290,8 @@ class Storage:
             existing = self.destination(self.listing(parent), name, approved, directory)
             if existing:
                 backup_name = self.unique(parent, 'original', name)
+                if before_replace:
+                    before_replace(target)
                 self.protect([target])
                 backup = backup_name
                 self.ftp.rename(target, backup)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2
+
+- Extended the disk directory viewer into a Disk Image Editor for standard D64, D71, and D81 images, with direct image-to-image copying and verified writes. DNP support adds subfolder navigation and creation, allocation-map free-block reporting, and file transfers between DNP and floppy images.
+
+- Added duplicate filename resolution, free-block reporting, and staged verification for Disk Editor uploads and clipboard transfers.
+- Added native Reset C64 and Reboot C64 controls, optional virtual floppy ejection on reboot, and automatic ejection when mounting another image.
+- Added installed background services for Linux and Windows x64, with automatic boot startup and the default browser address http://localhost:64000/. The Windows installer opens the browser and closes automatically on success.
+
+### Existing feature now documented
+
+- **Integrated PDF viewer on Linux and Windows.** Use **View** in File Manager to read game manuals, instruction booklets, maps, and reference documents inside 64U Manager. PDF viewing was already available before V1.0.2 and is now listed in the feature overview and user guide.
+
 ## 1.0.1
 
 - Added a separate portable Windows x64 download with first-run portable Python setup, silent startup, and a Stop launcher. Connection settings travel with the extracted folder. The Linux downloads remain available.

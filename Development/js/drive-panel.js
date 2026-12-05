@@ -9,12 +9,12 @@ function supports(type, name) {
   return required === type || (required === '1541' && type === '1571');
 }
 
-export function createDrivePanel({page, backend, dialog, element, button, label, showActivity, rememberRecent, rebootButton, canReboot}) {
+export function createDrivePanel({page, backend, dialog, element, button, label, showActivity, rememberRecent, resetButton, rebootButton, canControlMachine}) {
   const panel = page.querySelector('.drive-panel');
   const cards = page.querySelector('.drive-cards');
   const status = page.querySelector('.drive-status');
   const refreshButton = page.querySelector('.drive-refresh');
-  rebootButton.hidden = false;
+  resetButton.hidden = rebootButton.hidden = false;
   let current = [];
   let working = false;
   let selectedPartition;
@@ -139,7 +139,7 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
   async function update(work, message, showDuringWork = false) {
     if (working) return;
     working = true;
-    refreshButton.disabled = rebootButton.disabled = true;
+    refreshButton.disabled = resetButton.disabled = rebootButton.disabled = true;
     status.textContent = '';
     render();
     let finish = showDuringWork ? showActivity(message) : null;
@@ -162,8 +162,11 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
       if (minimumNotice) await minimumNotice;
       finish();
       working = false;
-      refreshButton.disabled = rebootButton.disabled = false;
+      refreshButton.disabled = resetButton.disabled = rebootButton.disabled = false;
       render();
+    }
+    if (showDuringWork && page.hidden && status.textContent && failure) {
+      window.alert(status.textContent);
     }
   }
 
@@ -171,14 +174,27 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
     () => backend.request('drive-change', {expected, action, value}), 'Refreshing drives');
   const refresh = () => update(null, 'Refreshing drives');
   refreshButton.addEventListener('click', refresh);
-  rebootButton.addEventListener('click', async () => {
-    if (working || dialog.active || !canReboot()) return;
+  resetButton.addEventListener('click', async () => {
+    if (working || dialog.active || !canControlMachine()) return;
     const confirmed = await dialog.show({
+      title: 'Reset C64?',
+      note: 'This resets the C64 and ends the running program. Mounted disks and the active cartridge are preserved.',
+      accept: 'Reset C64', acceptClass: 'reset-confirmation', destructive: true
+    });
+    if (confirmed) await update(() => backend.request('machine-reset', {confirmed: true}), 'Resetting C64', true);
+  });
+  rebootButton.addEventListener('click', async () => {
+    if (working || dialog.active || !canControlMachine()) return;
+    const eject = element('button', 'Eject Virtual Floppy Disks & Reboot C64', 'primary reboot-confirmation reboot-eject');
+    eject.type = 'submit';
+    eject.value = 'eject-and-reboot';
+    const options = await dialog.show({
       title: 'Reboot C64?',
       note: 'This restarts the C64 and ends the running program.',
-      accept: 'Reboot C64', acceptClass: 'reboot-confirmation', destructive: true
+      accept: 'Reboot Only', acceptClass: 'reboot-confirmation', destructive: true,
+      alternate: eject, value: selection => ({confirmed: true, ejectFloppies: selection === eject.value})
     });
-    if (confirmed) await update(() => backend.request('machine-reboot', {confirmed: true}), 'Rebooting C64', true);
+    if (options) await update(() => backend.request('machine-reboot', options), 'Rebooting C64', true);
   });
 
   async function mount(drive) {
@@ -233,7 +249,7 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
         label('Disk Image', disk), label('Disk Access', mode)],
       accept: drive.image ? 'Replace Disk' : 'Load',
       value: () => ({location: {volume: volume.value, path}, name: disk.value, drive: drive.id,
-        mountMode: mode.value, expectedImage: drive.image, expectedType: drive.type, replace: Boolean(drive.image)})
+        mountMode: mode.value, expectedImage: drive.image, expectedType: drive.type})
     });
     void navigate([]);
     const selected = await result;

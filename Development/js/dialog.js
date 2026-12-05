@@ -10,7 +10,7 @@ export class OperationDialog {
     this.error = dialog.querySelector('#dialog-error');
   }
 
-  show({title, note, accept, acceptClass, destructive = false, fields = [], actionContent, value = () => true}) {
+  show({title, note, accept, acceptClass, destructive = false, fields = [], actionContent, alternate, choices = [], acceptDisabled = false, value = () => true}) {
     this.active = true;
     this.title.textContent = title;
     this.note.textContent = note ?? "";
@@ -18,14 +18,28 @@ export class OperationDialog {
     this.accept.textContent = accept;
     this.accept.classList.toggle('destructive', destructive);
     if (acceptClass) this.accept.classList.add(acceptClass);
-    this.accept.disabled = false;
+    this.accept.disabled = acceptDisabled;
     this.error.hidden = true;
     this.fields.replaceChildren(...fields);
     if (actionContent) this.accept.parentElement.prepend(actionContent);
+    const cancel = this.dialog.querySelector('[value="cancel"]');
+    cancel.before(...choices);
+    if (alternate) {
+      this.accept.before(alternate);
+      this.accept.after(cancel);
+    }
     this.dialog.returnValue = 'cancel';
     return new Promise(resolve => {
       this.dialog.addEventListener('close', () => {
-        const response = this.dialog.returnValue === 'accept' ? value() : null;
+        const selection = this.dialog.returnValue;
+        const response = selection === 'accept' || (alternate && selection === alternate.value) ||
+          choices.some(choice => selection === choice.value)
+          ? value(selection) : null;
+        for (const choice of choices) choice.remove();
+        if (alternate) {
+          alternate.remove();
+          this.accept.before(cancel);
+        }
         if (acceptClass) this.accept.classList.remove(acceptClass);
         this.fields.replaceChildren();
         actionContent?.remove();
@@ -33,7 +47,7 @@ export class OperationDialog {
         resolve(response);
       }, {once: true});
       this.dialog.showModal();
-      if (destructive) this.dialog.querySelector('[value="cancel"]').focus();
+      if (destructive) cancel.focus();
     });
   }
 }

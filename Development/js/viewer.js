@@ -296,9 +296,9 @@ function appendPetscii(node, text) {
   }
 }
 
-const diskTypeIcons = {PRG: 'program', SEQ: 'seq', USR: 'usr', REL: 'rel'};
+const diskTypeIcons = {PRG: 'program', SEQ: 'seq', USR: 'usr', REL: 'rel', DIR: 'folder'};
 
-export function showDiskViewer(dialog, name, data, createIcon, invoker) {
+export function showDiskViewer(dialog, name, data, createIcon, invoker, edit, initialAction) {
   const create = (tag, text) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -308,8 +308,17 @@ export function showDiskViewer(dialog, name, data, createIcon, invoker) {
   viewer.className = 'disk-viewer';
   const summary = create('p');
   summary.className = 'disk-viewer-summary';
-  appendPetscii(summary, [data.name || name, data.id && 'ID ' + data.id,
-    Number.isInteger(data.free) && data.free.toLocaleString() + ' blocks free'].filter(Boolean).join(' · '));
+  const actions = create('div');
+  actions.className = 'disk-viewer-actions';
+  const status = create('p');
+  status.className = 'disk-editor-status';
+  status.setAttribute('role', 'status');
+  const menu = create('div');
+  menu.className = 'action-menu disk-editor-menu';
+  menu.setAttribute('popover', 'manual');
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', 'Disk file actions');
+
   const frame = create('div');
   frame.className = 'disk-viewer-table';
   frame.tabIndex = 0;
@@ -324,20 +333,205 @@ export function showDiskViewer(dialog, name, data, createIcon, invoker) {
     headings.append(cell);
   }
   const body = table.createTBody();
-  for (const entry of data.entries) {
-    const row = body.insertRow();
-    const nameCell = row.insertCell();
-    const filename = create('div');
-    filename.className = 'filename';
-    const label = create('span');
-    appendPetscii(label, entry.name || '(unnamed)');
-    filename.append(createIcon(diskTypeIcons[entry.type] ?? 'file'), label);
-    nameCell.append(filename);
-    row.insertCell().textContent = entry.type;
-    row.insertCell().textContent = entry.blocks.toLocaleString();
-  }
   frame.append(table);
-  viewer.append(summary, frame);
+  viewer.append(summary, actions, frame, status, menu);
+
+  let busy = false;
+  let anchor = null;
+  const selected = new Set();
+  let parentFolder;
+  const rows = new Map();
+  const entries = () => data.entries.filter(entry => selected.has(entry.slot));
+  const native = Array.isArray(data.folders);
+  const commands = [
+    ...(native ? [['up', 'Parent Folder'], ['open-folder', 'Open Folder'], ['mkdir', 'New Folder']] : []),
+    ['copy', 'Copy to Clipboard'], ['paste', 'Paste from Clipboard'], ['rename', 'Rename'], ['delete', 'Delete'],
+    ['upload', 'Upload from PC'], ['download', 'Download to PC'], ['open', 'Refresh Directory']
+  ];
+  const enabled = command => {
+    if (busy || !edit) return false;
+    const selection = entries();
+    const copyable = selection.length && selection.every(entry => entry.canCopy);
+    const writable = !data.editError;
+    const changeable = writable && selection.length && selection.every(entry => entry.canChange);
+    return {
+      copy: copyable, paste: writable && edit.canPaste(),
+      upload: writable, download: copyable && selection.length === 1,
+      rename: changeable && selection.length === 1, delete: changeable, open: true,
+      up: Boolean(data.folders?.length), mkdir: native && writable,
+      'open-folder': selection.length === 1 && selection[0].type === 'DIR' && selection[0].closed
+    }[command];
+  };
+  function updateSelection() {
+    for (const [slot, row] of rows) {
+      row.classList.toggle('selected', selected.has(slot));
+      row.setAttribute('aria-selected', String(selected.has(slot)));
+    }
+    if (parentFolder) parentFolder.disabled = !enabled('up');
+  }
+  function select(entry, event) {
+    const slot = entry.slot;
+    if (event.shiftKey && anchor !== null) {
+      const slots = data.entries.map(item => item.slot);
+      const range = [slots.indexOf(anchor), slots.indexOf(slot)].sort((a, b) => a - b);
+      if (!event.ctrlKey && !event.metaKey) selected.clear();
+      for (const item of slots.slice(range[0], range[1] + 1)) selected.add(item);
+    } else {
+      const toggle = event.ctrlKey || event.metaKey;
+      const deselect = toggle && selected.has(slot);
+      if (!toggle) selected.clear();
+      if (deselect) selected.delete(slot);
+      else selected.add(slot);
+      anchor = slot;
+    }
+    updateSelection();
+  }
+  const windowTitle = () => `${data.editError ? 'View Directory' : 'Disk Editor'} — ${name}`;
+  const statusHint = () => data.editError || edit?.clipboardHint() || '';
+  function render() {
+    dialog.querySelector('#viewer-title').textContent = windowTitle();
+    summary.replaceChildren();
+    const directory = data.folders?.length ? [name, ...data.folders].join(' / ') : data.name || name;
+    appendPetscii(summary, [directory, data.id && 'ID ' + data.id,
+      Number.isInteger(data.free) && data.free.toLocaleString() + ' blocks free'].filter(Boolean).join(' · '));
+    body.replaceChildren();
+    rows.clear();
+    for (const entry of data.entries) {
+      const row = body.insertRow();
+      const nameCell = row.insertCell();
+      const filename = create('div');
+      filename.className = 'filename';
+      const label = create('span');
+      appendPetscii(label, entry.name || '(unnamed)');
+      filename.append(createIcon(diskTypeIcons[entry.type] ?? 'file'), label);
+      nameCell.append(filename);
+      row.insertCell().textContent = entry.type;
+      row.insertCell().textContent = entry.blocks.toLocaleString();
+      if (!edit) continue;
+      rows.set(entry.slot, row);
+      row.tabIndex = 0;
+      row.addEventListener('click', event => select(entry, event));
+      if (entry.type === 'DIR') row.addEventListener('dblclick', () => {
+        select(entry, {});
+        void run('open-folder');
+      });
+      row.addEventListener('keydown', event => {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          select(entry, event);
+          if (event.key === 'Enter' && entry.type === 'DIR') void run('open-folder');
+        }
+      });
+      row.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        if (!selected.has(entry.slot)) select(entry, {});
+        const rect = row.getBoundingClientRect();
+        showMenu(event.clientX || rect.left, event.clientY || rect.top, row);
+      });
+    }
+    updateSelection();
+  }
+  async function run(command) {
+    if (!enabled(command)) return;
+    if (menu.matches(':popover-open')) menu.hidePopover();
+    busy = true;
+    status.classList.remove('disk-editor-error');
+    status.textContent = 'Working…';
+    updateSelection();
+    try {
+      const result = await edit.perform(command, data, entries());
+      if (result?.directory) {
+        data = result.directory;
+        selected.clear();
+        anchor = null;
+        render();
+      }
+      status.textContent = result?.message || statusHint();
+    } catch (error) {
+      status.textContent = error.message;
+      status.classList.add('disk-editor-error');
+    } finally {
+      busy = false;
+      updateSelection();
+    }
+  }
+  let menuOrigin;
+  function dismissMenu(restoreFocus = false) {
+    if (!menu.matches(':popover-open')) return;
+    menu.hidePopover();
+    if (restoreFocus) menuOrigin?.focus({preventScroll: true});
+  }
+  function dismissOutside(event) {
+    if (event.button === 0 && !menu.contains(event.target)) dismissMenu();
+  }
+  function dismissOnEscape(event) {
+    if (event.key !== 'Escape' || !menu.matches(':popover-open')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dismissMenu(true);
+  }
+  function showMenu(x, y, row) {
+    dismissMenu();
+    menuOrigin = row ?? frame;
+    menu.replaceChildren();
+    for (const [command, label] of commands) {
+      if (!enabled(command)) continue;
+      const item = create('button', label);
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      if (command === 'delete') item.classList.add('danger-text');
+      item.addEventListener('click', () => {
+        dismissMenu(true);
+        void run(command);
+      });
+      menu.append(item);
+    }
+    if (!menu.childElementCount) return;
+    menu.showPopover();
+    const {width, height} = menu.getBoundingClientRect();
+    menu.style.left = Math.max(4, Math.min(x, innerWidth - width - 4)) + 'px';
+    menu.style.top = Math.max(4, Math.min(y, innerHeight - height - 4)) + 'px';
+    menu.firstElementChild.focus({preventScroll: true});
+  }
+  if (edit) {
+    if (native) {
+      parentFolder = create('button', 'Parent Folder');
+      parentFolder.type = 'button';
+      parentFolder.addEventListener('click', () => void run('up'));
+      actions.append(parentFolder);
+    }
+    actions.append(create('p', 'Right-click selected files or empty space for available commands.'));
+    viewer.addEventListener('contextmenu', event => {
+      if (event.defaultPrevented || event.target.closest('button')) return;
+      event.preventDefault();
+      selected.clear();
+      anchor = null;
+      updateSelection();
+      showMenu(event.clientX, event.clientY);
+    });
+    menu.addEventListener('contextmenu', event => event.preventDefault());
+    document.addEventListener('pointerdown', dismissOutside, true);
+    dialog.addEventListener('keydown', dismissOnEscape, true);
+    viewer.addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || !['c', 'v'].includes(event.key.toLowerCase())) return;
+      const command = event.key.toLowerCase() === 'c' ? 'copy' : 'paste';
+      if (!enabled(command)) return;
+      event.preventDefault();
+      void run(command);
+    });
+  }
+  const preventClose = event => { if (busy) event.preventDefault(); };
+  const closeForm = dialog.querySelector('.viewer-header form');
+  dialog.addEventListener('cancel', preventClose);
+  closeForm.addEventListener('submit', preventClose);
+  status.textContent = statusHint();
+  render();
   dialog.querySelector('#viewer-download').hidden = true;
-  presentViewer(dialog, name, viewer, invoker);
+  presentViewer(dialog, windowTitle(), viewer, invoker, () => {
+    document.removeEventListener('pointerdown', dismissOutside, true);
+    dialog.removeEventListener('keydown', dismissOnEscape, true);
+    dialog.removeEventListener('cancel', preventClose);
+    closeForm.removeEventListener('submit', preventClose);
+  });
+  if (initialAction) void run(initialAction);
 }

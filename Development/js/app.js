@@ -34,6 +34,7 @@ let recentFiles = readLocations(recentFilesKey).slice(0, recentLimit);
 let favorites = readLocations(favoritesKey);
 const listing = document.querySelector('.table-frame');
 let menuInvoker = null;
+let fileClipboard = null;
 const fileActions = [
   {id: 'view', label: 'View', viewable: true},
   {id: 'copy', label: 'Copy', needsDestination: true},
@@ -46,9 +47,10 @@ const fileActions = [
 ];
 const diskDriveTypes = {d64: '1541', d71: '1571', d81: '1581'};
 const diskDirectoryFormats = new Set(Object.keys(diskDriveTypes));
+const diskEditorFormats = new Set([...diskDirectoryFormats, 'dnp']);
 const diskMountFormats = new Set(['d64', 'g64', 'd71', 'g71', 'd81']);
 const createDiskAction = {id: 'disk-create', label: 'Create Blank Disk Image'};
-const diskDirectoryAction = {id: 'disk-directory', label: 'View Directory'};
+const editableDiskSizes = {d64: 174848, d71: 349696, d81: 819200};
 const runnerActions = {
   'run-prg': {id: 'run-prg', label: 'Load and Run', separator: true},
   'run-cartridge': {id: 'run-cartridge', label: 'Launch Cartridge', separator: true},
@@ -257,6 +259,7 @@ function availableActions() {
   const partition = volumes.find(item => item.id === virtualDrive)?.partitions.find(item => item.name === path[0]);
   const inDnp = volume === virtualDrive && (partition?.dnp || path.slice(1).some(name => /\.dnp$/i.test(name)));
   const folderActions = liveMode && canWrite() && !inDnp ? [createDiskAction] : [];
+  if (liveMode && canWrite() && fileClipboard?.slots) folderActions.unshift({id: 'disk-folder-paste', label: 'Paste'});
   if (!count) return folderActions;
   const writable = canWrite();
   const hasDestination = volumes.some(item => item.writable !== false);
@@ -276,7 +279,15 @@ function availableActions() {
       const format = formatOf(entry);
       if (diskMountFormats.has(format)) actions.push(...diskMountActions.filter(action => (!action.writable || writable) &&
         (action.id !== 'disk-mount-run' || diskDirectoryFormats.has(format))));
-      if (diskDirectoryFormats.has(format)) actions.push(diskDirectoryAction);
+      if (diskEditorFormats.has(format)) {
+        const supportedSize = format === 'dnp' ? entry.size >= 65536 && entry.size <= 255 * 65536 &&
+          entry.size % 65536 === 0 : entry.size === editableDiskSizes[format];
+        const editable = writable && !inDnp && supportedSize;
+        actions.push({id: 'disk-directory', label: editable ? 'Disk Editor' : 'View Directory'});
+        if (editable && canPasteIntoDisk(manager.location, entry.name)) {
+          actions.push({id: 'disk-image-paste', label: 'Paste into Disk Image'});
+        }
+      }
     }
   }
   const general = fileActions.filter(action => (!action.live || liveMode) && (!action.single || count === 1) &&
@@ -698,7 +709,7 @@ function nameDialog(rename, name) {
   });
 }
 
-async function destinationDialog(action, count) {
+async function destinationDialog(action, count, allowClipboard = false) {
   const candidates = volumes.filter(item => item.writable !== false);
   let destination = {volume: canWrite() ? manager.location.volume : candidates[0].id, path: []};
   const volume = element('select');
@@ -748,10 +759,15 @@ async function destinationDialog(action, count) {
   folder.addEventListener('change', () => {
     if (folder.value) navigate(destination.volume, [...destination.path, folder.value]);
   });
+  const clipboard = allowClipboard ? element('button', 'Copy for Paste') : undefined;
+  if (clipboard) {
+    clipboard.type = 'submit';
+    clipboard.value = 'clipboard';
+  }
   const result = dialog.show({
     title: action + ' Items', note: `Choose a destination for ${count} selected ${count === 1 ? 'item' : 'items'}.`,
     accept: action + ' Here', fields: [labelField('Storage Volume', volume), path, folder, up],
-    value: () => destination
+    alternate: clipboard, value: selection => selection === 'clipboard' ? {clipboard: true} : destination
   });
   void navigate(destination.volume, []);
   return result;
@@ -843,15 +859,6 @@ async function mountDisk(action, location, name) {
   const drive = drives.find(item => item.id === options.drive);
   options.expectedImage = drive.image;
   if (run) options.expectedNumber = drive.number;
-  if (drive.image) {
-    options.replace = await dialog.show({
-      title: 'Replace Mounted Disk?',
-      note: `Replace ${drive.image} on drive ${drive.number} with ${name}?`,
-      accept: 'Replace Disk',
-      destructive: true
-    });
-    if (!options.replace) return;
-  }
   await task(async () => {
     await backend.disk(action, location, name, options);
     rememberRecent(location, name);
@@ -917,6 +924,158 @@ function textEditing(location, original) {
   };
 }
 
+function canPasteIntoDisk(location, name, folders = []) {
+  if (!fileClipboard) return false;
+  return !fileClipboard.slots || fileClipboard.name !== name ||
+    fileClipboard.location.volume !== location.volume ||
+    JSON.stringify(fileClipboard.location.path) !== JSON.stringify(location.path) ||
+    JSON.stringify(fileClipboard.folders ?? []) !== JSON.stringify(folders);
+}
+
+function diskClipboardHint() {
+  if (!fileClipboard) return '';
+  const count = (fileClipboard.slots ?? fileClipboard.names).length;
+  const source = fileClipboard.name ? ` from “${fileClipboard.name}”` : '';
+  return `${count} ${count === 1 ? 'file' : 'files'} copied${source}.`;
+}
+
+function diskEditing(location, name) {
+  let folders = [];
+  async function perform(action, data, entries) {
+    const slots = entries.map(entry => entry.slot);
+    const request = (operation, extra = {}) => backend.request('disk-edit', {
+      action: operation, location, name, folders, revision: data.revision, ...extra
+    });
+    async function importFiles(details) {
+      const result = await request(action, details);
+      if (!result.conflicts) return {directory: result};
+      const decisions = [];
+      for (const [index, conflict] of result.conflicts.entries()) {
+        const choiceButton = (label, choice, disabled = false) => {
+          const button = element('button', label);
+          button.value = choice;
+          if (choice === 'replace-all') button.classList.add('destructive');
+          button.disabled = disabled;
+          return button;
+        };
+        const choices = [choiceButton('Skip', 'skip')];
+        if (result.count > 1) {
+          choices.push(choiceButton('Replace All', 'replace-all',
+            result.conflicts.slice(index).some(item => !item.replaceable)));
+          choices.push(choiceButton('Skip All', 'skip-all'));
+        }
+        const choice = await dialog.show({
+          title: 'File Already Exists',
+          note: conflict.replaceable ? `Replace “${conflict.name}” in this disk image?` :
+            `“${conflict.name}” cannot be safely replaced. Skip this file or cancel.`,
+          accept: 'Replace', acceptDisabled: !conflict.replaceable, destructive: true, choices,
+          value: selection => selection === 'accept' ? 'replace' : selection
+        });
+        if (!choice) return {message: 'No files were changed.'};
+        if (choice.endsWith('-all')) {
+          decisions.push(...Array(result.conflicts.length - index).fill(choice.slice(0, -4)));
+          break;
+        }
+        decisions.push(choice);
+      }
+      if (decisions.length === result.count && decisions.every(choice => choice === 'skip')) {
+        return {message: 'No files were changed.'};
+      }
+      return {directory: await request(action, {...details, approval: {token: result.token, decisions}})};
+    }
+    if (action === 'copy') {
+      fileClipboard = {location, name, folders, revision: data.revision, slots};
+      updateControls();
+      return {message: diskClipboardHint() + ' Open the destination and choose Paste from Clipboard.'};
+    }
+    if (['open', 'up', 'open-folder'].includes(action)) {
+      const next = action === 'up' ? folders.slice(0, -1) :
+        action === 'open-folder' ? [...folders, slots[0]] : folders;
+      const scope = {action: 'open', location, name, folders: next};
+      if (action === 'open-folder') scope.revision = data.revision;
+      const directory = await backend.request('disk-edit', scope);
+      folders = next;
+      return {directory};
+    }
+    if (action === 'mkdir') {
+      const input = element('input');
+      input.maxLength = 16;
+      input.required = true;
+      const newName = await dialog.show({
+        title: 'New Disk Folder', accept: 'Create',
+        fields: [labelField('Commodore Folder Name', input)], value: () => input.value
+      });
+      if (newName) return {directory: await request(action, {newName})};
+      return;
+    }
+    if (action === 'paste') {
+      if (fileClipboard) return importFiles({source: fileClipboard});
+      return;
+    }
+    if (action === 'rename') {
+      const input = element('input');
+      input.maxLength = 16;
+      input.required = true;
+      input.value = /^[A-Z0-9]/.test(entries[0].name) ? entries[0].name : '';
+      const newName = await dialog.show({
+        title: 'Rename Disk File', accept: 'Rename',
+        fields: [labelField('Commodore Filename', input)], value: () => input.value
+      });
+      if (newName) return {directory: await request(action, {slots, newName})};
+      return;
+    }
+    if (action === 'delete') {
+      const confirmed = await dialog.show({
+        title: 'Delete Selected Disk Files?', note: `Delete ${slots.length} selected ${slots.length === 1 ? 'file' : 'files'} from this image?`,
+        accept: 'Delete', destructive: true
+      });
+      if (confirmed) return {directory: await request(action, {slots, confirmed: true})};
+      return;
+    }
+    if (action === 'upload') {
+      const file = element('input');
+      file.type = 'file';
+      file.required = true;
+      const input = element('input');
+      input.maxLength = 16;
+      input.placeholder = 'Use the file’s name';
+      const type = element('select');
+      for (const [label, value] of [['Use File Type', ''], ['PRG', 'PRG'], ['SEQ', 'SEQ'], ['USR', 'USR']])
+        type.add(new Option(label, value));
+      const chosen = await dialog.show({
+        title: 'Upload to Disk Image', accept: 'Upload',
+        note: 'Use a Commodore filename of up to 16 characters. Unrecognized file types are stored as USR.',
+        fields: [labelField('PC File', file), labelField('Commodore Filename', input), labelField('File Type', type)],
+        value: () => ({file: file.files[0], newName: input.value, fileType: type.value || null})
+      });
+      if (!chosen?.file) return;
+      const maxSize = Array.isArray(data.folders) ? 255 * 256 * 254 : 3160 * 254;
+      if (chosen.file.size > maxSize + 26) throw new Error('The file is too large for this disk image format.');
+      const bytes = new Uint8Array(await chosen.file.arrayBuffer());
+      let text = '';
+      for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      return importFiles({filename: chosen.file.name, content: btoa(text),
+        newName: chosen.newName, fileType: chosen.fileType});
+    }
+    const file = await request('download', {slots});
+    const bytes = Uint8Array.from(atob(file.data), character => character.charCodeAt(0));
+    saveDownload(new Blob([bytes]), file.name, viewer);
+    return {message: 'Download started.'};
+  }
+  return {perform, canPaste: () => canPasteIntoDisk(location, name, folders), clipboardHint: diskClipboardHint};
+}
+
+function saveDownload(data, name, host = document.body) {
+  const url = URL.createObjectURL(data);
+  const link = element('a');
+  link.href = url;
+  link.download = name;
+  host.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 async function runAction(action) {
   if (busy || dialog.active || (action === 'mkdir' ? !canWrite() :
     !availableActions().some(item => item.id === action))) return;
@@ -977,12 +1136,13 @@ async function runAction(action) {
       rememberRecent(location, entry.name);
     }, {message: 'Opening archive'});
   }
-  if (action === 'disk-directory') {
+  if (action === 'disk-directory' || action === 'disk-image-paste') {
     const invoker = document.activeElement;
     const name = names[0];
     return task(async () => {
-      const directory = await backend.disk(action, location, name);
-      showDiskViewer(viewer, name, directory, icon, invoker);
+      const directory = await backend.request('disk-edit', {action: 'open', location, name});
+      showDiskViewer(viewer, name, directory, icon, invoker, diskEditing(location, name),
+        action === 'disk-image-paste' ? 'paste' : undefined);
       rememberRecent(location, name);
     }, {message: 'Reading disk directory'});
   }
@@ -1003,6 +1163,11 @@ async function runAction(action) {
     await work();
     await manager.refresh();
   }, {redraw: true, message});
+  if (action === 'disk-folder-paste') {
+    const source = fileClipboard;
+    await mutate('Copying disk files', () => backend.request('disk-edit', {action: 'folder-paste', source, destination: location}));
+    return;
+  }
   if (action === 'disk-create') {
     const format = element('select');
     for (const [value, label] of [['d64', 'D64 — Commodore 1541'], ['d71', 'D71 — Commodore 1571'],
@@ -1039,8 +1204,15 @@ async function runAction(action) {
     if (accepted) await mutate('Deleting files', () => backend.remove(location, names));
   } else if (action === 'copy' || action === 'move') {
     const move = action === 'move';
-    const dest = await destinationDialog(move ? 'Move' : 'Copy', names.length);
+    const filesOnly = manager.entries.every(entry => !manager.selected.has(entry.name) || !entry.directory);
+    const dest = await destinationDialog(move ? 'Move' : 'Copy', names.length, liveMode && !move && filesOnly);
     if (!dest) return;
+    if (dest.clipboard) {
+      fileClipboard = {location, names};
+      feedback(`${names.length} ${names.length === 1 ? 'file' : 'files'} ready to paste into a disk image.`);
+      updateControls();
+      return;
+    }
     if (liveMode && dest.volume === location.volume && JSON.stringify(dest.path) === JSON.stringify(location.path)) {
       feedback('Choose a different destination folder.', true);
       return;
@@ -1083,14 +1255,7 @@ async function runAction(action) {
         signal.throwIfAborted();
         const data = result.data ?? await zip(result.entries, progress, signal);
         signal.throwIfAborted();
-        const url = URL.createObjectURL(data);
-        const link = element('a');
-        link.href = url;
-        link.download = result.name;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        saveDownload(data, result.name);
       } catch (error) {
         if (!signal.aborted) throw error;
       } finally {
@@ -1320,7 +1485,7 @@ listing.addEventListener('dblclick', event => {
     openFolder(entry);
     return;
   }
-  const type = !entry.directory && diskDirectoryFormats.has(formatOf(entry)) ? 'disk-with-directory' : typeOf(entry).icon;
+  const type = !entry.directory && diskEditorFormats.has(formatOf(entry)) ? 'disk-with-directory' : typeOf(entry).icon;
   const action = liveMode && runnerByType[type] ? runnerByType[type] :
     liveMode && type === 'zip' ? 'browse-zip' :
     Object.hasOwn(defaultActions, type) ? defaultActions[type] : 'download';
@@ -1336,9 +1501,10 @@ listing.addEventListener('contextmenu', event => {
   const row = event.target.closest('tr[data-name]');
   if (busy || dialog.active) return;
   if (!row) {
-    if (!availableActions().some(action => action.id === createDiskAction.id)) return;
+    const actions = availableActions().filter(action => [createDiskAction.id, 'disk-folder-paste'].includes(action.id));
+    if (!actions.length) return;
     event.preventDefault();
-    openActions(actionsToggle, event.clientX, event.clientY, [createDiskAction]);
+    openActions(actionsToggle, event.clientX, event.clientY, actions);
     return;
   }
   event.preventDefault();
@@ -1365,7 +1531,11 @@ listing.addEventListener('keydown', event => {
   if (busy || dialog.active) return;
   const row = event.target.closest('tr[data-name]');
   if (event.target !== listing && !row) return;
-  if (event.key === 'Enter' && row) {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v' &&
+      availableActions().some(action => action.id === 'disk-folder-paste')) {
+    event.preventDefault();
+    void runAction('disk-folder-paste');
+  } else if (event.key === 'Enter' && row) {
     event.preventDefault();
     const entry = manager.entries.find(item => item.name === row.dataset.name);
     if (entry?.directory) openFolder(entry);
@@ -1494,7 +1664,8 @@ if (liveMode) {
   const reuPage = $('reu-page');
   const reuPanel = createReuPanel({page: reuPage, backend, showActivity});
   const panel = createDrivePanel({page, backend, dialog, element, button, label: labelField, showActivity, rememberRecent,
-    rebootButton: document.querySelector('.drive-reboot'), canReboot: () => !busy && !viewer.open});
+    resetButton: document.querySelector('.drive-reset'), rebootButton: document.querySelector('.drive-reboot'),
+    canControlMachine: () => !busy && !viewer.open});
   drives.hidden = false;
   settings.hidden = !runtime.reuManagement && !runtime.connectionSettings;
   reuPage.hidden = !runtime.reuManagement;

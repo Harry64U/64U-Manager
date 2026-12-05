@@ -6,6 +6,10 @@ Choose a storage volume, then double-click folders to open them. Use **Up** or t
 
 Use **Actions** or right-click a selection for the commands available to it. You can create folders, upload files with the picker or drag and drop, download files, and copy, move, rename, duplicate, or delete items on writable storage. **Duplicate** creates a verified backup in the same folder and adds a number if the backup name already exists. **Refresh** rereads the current folder and checks available volumes.
 
+### Read game manuals, maps, and other PDFs
+
+On Linux and Windows, select a `.pdf` file in File Manager and choose **View** from **Actions** or the right-click menu. The document opens inside 64U Manager, so you can read game manuals, instruction booklets, maps, and reference documents alongside your C64 files without downloading a separate copy first. The integrated viewer uses your browser’s built-in PDF support.
+
 ### Download files or folders
 
 Select one file and choose **Download to PC** to receive that file directly. Select one folder, multiple folders, or a combination of files and folders to receive one ZIP archive that preserves the folder structure. While **Preparing download** is visible, choose **Cancel** to stop the transfer and archive preparation. The application discards the incomplete archive and leaves the source files in place.
@@ -22,19 +26,29 @@ Favorites, the last folder, and recent files are stored in the browser profile f
 
 In a writable folder, choose **Create Blank Disk Image** from **Actions** or the right-click menu. Select **D64** for a 1541, **D71** for a 1571, or **D81** for a 1581. Enter a filename, a disk label of up to 16 characters, and a two-character disk ID using letters or digits. The selected format sets the filename extension. The new image appears in the current folder after formatting. Existing files are protected against replacement, and the action is unavailable in read-only locations and inside DNP partitions.
 
+### Edit a disk image
+
+Open a standard writable D64, D71, or D81 with **Disk Editor**, or double-click it. Read-only layouts use **View Directory**. The disk window shows the remaining free blocks. Click a file to select it, Ctrl-click to select several, or Shift-click to select a range. Right-click selected files for **Copy to Clipboard**, **Rename**, **Download to PC**, or **Delete**, depending on the selection. Right-click empty space for **Paste from Clipboard** when a file can be pasted, **Upload from PC** on writable images, or **Refresh Directory** to reload the listing. Confirm before deleting selected files.
+
+To copy directly between images, select the source files and choose **Copy to Clipboard**. Close the source window, then right-click the destination image and choose **Paste into Disk Image**. You can also open the destination and right-click empty space and choose **Paste from Clipboard**. To copy from File Manager into an image, select files, choose **Copy**, then **Copy for Paste**. To copy files out, choose **Copy to Clipboard** in the disk window and use **Paste** in the destination File Manager folder. Clipboard transfers need no manual extraction or intermediate files on the PC. When a paste or upload finds an existing filename, choose **Replace**, **Skip**, or **Cancel**. For a batch, **Replace All** or **Skip All** applies to the current and remaining conflicts. Cancel leaves the image unchanged. An approved replacement counts the blocks released by the original file. The editor verifies the staged image before committing any changes.
+
+Editing supports standard-size images and closed PRG, SEQ, and USR files. Mounted images must be ejected safely before editing. Extended D64 images and images with sector error tables remain viewable. Files whose Commodore names cannot be represented on the PC are exported as P00, S00, or U00 transfer files, which retain the original name and payload when imported again.
+
+For a DNP virtual hard drive image, choose **Disk Editor** from its context menu. Double-click a directory inside the editor to open it, choose **Parent Folder** to return to its parent, or right-click empty space and choose **New Folder** to create a subdirectory. The current folder path appears above the directory. The free-block count is for the whole DNP image. Copy and paste files between DNP folders or between DNP, D64, D71, and D81 images. DNP images mapped to the Virtual Hard Drive are viewable in the editor. Remove the native mapping before editing the image.
+
 ### View, edit, and run files
 
 **Properties**, where offered, shows file information in a compact dialog. Modified dates use the same MM/DD/YYYY h:mm AM/PM format as the list. For D64, D71, and D81 images, Properties also shows the drive type, disk label and ID, and used, free, and total usable blocks where the allocation map can be read.
 
 - Open TXT or CFG with **View (Edit)**. The viewer starts in read-only mode. On writable storage, choose **Edit** to make changes, **Save** to update the original, or **Save As** to create a file under a different name in the same folder. 64U Manager displays CFG contents as text.
-- Open supported PDF and image files with **View**.
-- Double-click a D64, D71, or D81 image, or choose **View Directory**, to browse its directory. Use **Load Read-Write** or **Load Read-Only** to mount a supported image.
-- Choose **Load and Run** for a PRG or supported D64, D71, or D81 image. For disk images, 64U Manager prefers an empty compatible drive and asks before replacing an occupied one. The disk must contain a program that can be started by the usual Commodore wildcard load.
+- Open supported image files with **View**.
+- Double-click a D64, D71, or D81 image, or choose **Disk Editor** or **View Directory**, to browse its directory. Use **Load Read-Write** or **Load Read-Only** to mount a supported image.
+- Choose **Load and Run** for a PRG or supported D64, D71, or D81 image. For disk images, 64U Manager prefers an empty compatible drive. If the selected drive is occupied, it ejects that image and waits for successful ejection before mounting, including when remounting the same image. The disk must contain a program that can be started by the usual Commodore wildcard load.
 - Use **Launch Cartridge** for a CRT or **Play SID** for SID music. Explicit launch actions can restart the C64. Ordinary file operations and mounting alone leave the running program in place.
 
-## Reboot the C64
+## Reset or reboot the C64
 
-Choose **Reboot C64** above the connection indicator and confirm. The native C64U reboot ends the running program, clears a temporarily launched CRT, and restores the configured cartridge, if any. With no configured cartridge, the C64 returns to BASIC. 64U Manager refreshes drive status afterward and leaves the PC server running. The C64U firmware manages mounted disks through the reboot and 64U Manager leaves saved settings and files intact.
+Choose **Reset C64** in the sidebar and confirm to reset the running C64 while keeping the cartridge configuration and mounted disks. Choose **Reboot C64** for a full machine reboot. The confirmation offers **Eject Virtual Floppy Disks & Reboot C64**, **Reboot Only**, and **Cancel**. The eject option safely removes images from both virtual floppy drives before rebooting and stops if ejection fails. Reboot clears a temporarily launched CRT and restores the configured cartridge, if any. 64U Manager refreshes drive status afterward and leaves the PC service running.
 
 ## Drives
 
@@ -58,7 +72,7 @@ Open **Settings** and use **REU Settings** to check the current state and config
 
 On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote Control Service** and **FTP File Service** to **Enabled**. Web Remote Control Service provides the REST API used by 64U Manager. See [C64U network services](INSTALL.md#c64u-network-services) for setup.
 
-Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 8765. On Linux, 64U Manager stores both values in `$XDG_CONFIG_HOME/c64ue/connection.json`, normally `~/.config/c64ue/connection.json`. On portable Windows, it stores them in `Data/connection.json` beside the launcher. The server binds to localhost.
+Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 64000 and the standard address is http://localhost:64000/. The installed service saves connection settings under `/var/lib/64u-manager/` on Linux and `%ProgramData%\64U-Manager\` on Windows. The server binds to localhost and continues running after you close the browser.
 
 ## About
 

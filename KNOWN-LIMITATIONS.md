@@ -6,12 +6,12 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 
 - 64U Manager uses anonymous FTP through **FTP File Service** and the native REST API through **Web Remote Control Service**. See [C64U network services](INSTALL.md#c64u-network-services) for setup. Factory Flash is read-only in 64U Manager. Available storage volumes depend on what the device exposes.
 - FTP modification times follow the device clock. Missing or invalid times appear blank.
-- Stock REST and FTP do not expose reliable total, used, or free space for the storage volumes and directory-backed SoftIEC mappings checked. The File Manager can display individual file sizes. Floppy block counts describe allocation inside an image.
+- Stock REST and FTP do not expose reliable total, used, or free space for the storage volumes and directory-backed SoftIEC mappings checked. The File Manager can display individual file sizes. Disk Editor free blocks describe allocation inside the image. For DNP images, the count applies to the entire image, including when browsing a subdirectory.
 - Inside a DNP, stock FTP reports individual file sizes in allocated blocks. Commodore filename stems are limited to 16 characters. Native writes use PRG, SEQ, or USR files. A transfer of another file type into a DNP stores the original bytes as USR when the complete filename fits. Its displayed name can change case, and the native `.usr` suffix remains when copied out.
 - The text viewer edits UTF-8 files with or without a byte-order mark, and UTF-16 files with a byte-order mark. CFG files are editable as plain text. Applying native configuration files is a factory-menu operation.
 - Blank D64, D71, and D81 images can be created on writable host storage. The stock formatter sets the disk label and 64U Manager sets the requested disk ID before publishing the image. Blank floppy image creation is unavailable in read-only locations and inside DNP images.
 - Disk properties use the image’s allocation map and omit counts that cannot be read reliably, including allocation counts for extended-track D64 variants.
-- The disk directory viewer supports D64, D71, and D81. Mounting additionally supports G64 and G71 on compatible emulated drives. Explicit launch actions can reset the C64 program.
+- The Disk Editor supports standard writable D64, D71, D81, and DNP images. Extended D64 and images with sector error tables remain viewable. Editing supports closed PRG, SEQ, and USR files. Locked files cannot be modified, and mapped DNP or mounted floppy images must be released before editing. Mounting additionally supports G64 and G71 on compatible emulated drives. Explicit launch actions can reset the C64 program.
 
 ## Drives and SoftIEC
 
@@ -23,4 +23,4 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 ## REU and platform
 
 - Stock REST exposes REU enablement and configured memory size. Loading and saving plain REU images and managing GeoRAM mode remain factory-menu operations. 64U Manager applies REU settings for the current device session.
-- Linux has been qualified with Firefox. Owner testing confirmed the portable x64 Windows edition installs its runtime on first launch, starts silently, runs from USB and shuts down cleanly. The exact Windows version and build were unrecorded. Windows 10 and 11 x64 are the compatibility targets. Windows 8.0 is outside the downloaded Python runtime’s supported range, and Windows 8.1, Windows ARM64 and macOS are unqualified.
+- The Windows service installer targets Windows 10 and 11 x64. The owner verified Windows service installation on physical Windows hardware. The Linux and Windows V1.0.2 production packages are pending final owner installation testing.

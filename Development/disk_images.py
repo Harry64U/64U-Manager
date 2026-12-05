@@ -6,6 +6,8 @@ from pathlib import PurePosixPath
 from live_fs import StorageError
 
 DIRECTORY_FORMATS = frozenset(('d64', 'd71', 'd81'))
+EDITOR_FORMATS = DIRECTORY_FORMATS | {'dnp'}
+REVERSE_BITS = bytes(int(f'{value:08b}'[::-1], 2) for value in range(256))
 MOUNT_FORMATS = {'d64': '1541', 'g64': '1541', 'd71': '1571', 'g71': '1571', 'd81': '1581'}
 # Sector counts indexed by physical track, beginning with track 1.
 SIDE_1541 = (21,) * 17 + (19,) * 7 + (18,) * 6 + (17,) * 5
@@ -22,6 +24,8 @@ def image_format(name):
 
 
 def geometry(kind, length):
+    if kind == 'dnp' and length % 65536 == 0 and 1 <= length // 65536 <= 255:
+        return (256,) * (length // 65536)
     for tracks in GEOMETRIES.get(kind, ()):
         sectors = sum(tracks)
         if length in (256 * sectors, 257 * sectors):
@@ -73,10 +77,13 @@ class SectorImage:
     data: bytes
     tracks: tuple
 
-    def sector(self, track, index):
+    def offset(self, track, index):
         if not 1 <= track <= len(self.tracks) or not 0 <= index < self.tracks[track - 1]:
             raise StorageError('The disk directory refers to an invalid sector.')
-        start = (sum(self.tracks[:track - 1]) + index) * 256
+        return (sum(self.tracks[:track - 1]) + index) * 256
+
+    def sector(self, track, index):
+        start = self.offset(track, index)
         return self.data[start:start + 256]
 
     def valid_program(self, start):
@@ -105,15 +112,20 @@ class SectorImage:
                 return False
         return length > 2
 
-    def directory(self, start, track, validate_programs):
+    def directory_sectors(self, start, track):
         seen = set()
-        entries = []
         while start[0]:
-            if start in seen or start[0] != track:
+            if start in seen or (track is not None and start[0] != track):
                 raise StorageError('The disk directory has an invalid sector chain.')
             seen.add(start)
-            sector = self.sector(*start)
+            offset = self.offset(*start)
+            sector = self.data[offset:offset + 256]
+            yield offset, sector
             start = tuple(sector[:2])
+
+    def directory(self, start, track, validate_programs):
+        entries = []
+        for offset, sector in self.directory_sectors(start, track):
             for slot in range(0, 256, 32):
                 flags = sector[slot + 2]
                 if not flags:
@@ -123,26 +135,33 @@ class SectorImage:
                 entry = {
                     'name': petscii_label(filename),
                     'filenameBytes': filename.hex(),
-                    'type': FILE_TYPES[code] if code < len(FILE_TYPES) else 'Unknown',
+                    'type': ('DIR' if track is None and code == 6 else
+                             FILE_TYPES[code] if code < len(FILE_TYPES) else 'Unknown'),
                     'blocks': int.from_bytes(sector[slot + 30:slot + 32], 'little'),
                     'closed': bool(flags & 0x80),
+                    'slot': offset + slot,
                 }
                 if validate_programs and entry['type'] == 'PRG':
                     entry['validProgram'] = entry['closed'] and self.valid_program(tuple(sector[slot + 3:slot + 5]))
                 entries.append(entry)
         return entries
 
-    def allocation(self, kind, header):
-        if kind == 'd64' and len(self.tracks) != 35:
-            # Extra tracks have several incompatible BAM conventions.
-            return None, None
-        reserved = (40,) if kind == 'd81' else (18, 53)
-        total = sum(sectors for track, sectors in enumerate(self.tracks, 1) if track not in reserved)
+    def allocation_rows(self, kind, header):
+        if kind == 'dnp':
+            # CMD Native BAM starts at track 1, sector 2, byte 32. Each track
+            # has 32 bytes with sector zero at the first byte's high bit.
+            if self.sector(1, 2)[2:4] != b'H\xb7' or self.sector(1, 2)[8] != len(self.tracks):
+                raise StorageError('The DNP allocation header does not match the image.')
+            start = self.offset(1, 2) + 32
+            for track in range(1, len(self.tracks) + 1):
+                row = self.data[start + (track - 1) * 32:start + track * 32]
+                bitmap = int.from_bytes(row.translate(REVERSE_BITS), 'little')
+                yield track, 256, bitmap.bit_count(), bitmap
+            return
         second = self.sector(53, 0) if kind == 'd71' else None
         bam = (self.sector(40, 1), self.sector(40, 2)) if kind == 'd81' else None
-        free = 0
         for track, sectors in enumerate(self.tracks, 1):
-            if track in reserved:
+            if track in ((40,) if kind == 'd81' else (18, 53)):
                 continue
             if bam:
                 offset = 16 + ((track - 1) % 40) * 6
@@ -155,23 +174,58 @@ class SectorImage:
                 offset = (track - 36) * 3
                 count, bitmap = header[0xdd + track - 36], second[offset:offset + 3]
             mask = (1 << sectors) - 1
-            if count != (int.from_bytes(bitmap, 'little') & mask).bit_count():
-                return None, total
-            free += count
-        return free, total
+            yield track, sectors, count, int.from_bytes(bitmap, 'little') & mask
+
+    def allocation(self, kind, header):
+        if kind == 'd64' and len(self.tracks) != 35:
+            # Extra tracks have several incompatible BAM conventions.
+            return None, None
+        rows = list(self.allocation_rows(kind, header))
+        total = sum(sectors for _, sectors, _, _ in rows)
+        if any(count != bitmap.bit_count() for _, _, count, bitmap in rows):
+            return None, total
+        return sum(count for _, _, count, _ in rows), total
 
 
-def read_directory(kind, data, *, validate_programs=False):
+def read_directory(kind, data, *, validate_programs=False, include_slots=False):
     image = SectorImage(data, geometry(kind, len(data)))
     track, first, name_offset = (40, 3, 4) if kind == 'd81' else (18, 1, 0x90)
     header = image.sector(track, 0)
     if header[2] != (0x44 if kind == 'd81' else 0x41):
         raise StorageError('The disk image has an unsupported directory header.')
     free, total = image.allocation(kind, header)
+    entries = image.directory((track, first), track, validate_programs)
+    if not include_slots:
+        for entry in entries:
+            del entry['slot']
     return {
         'name': petscii_label(header[name_offset:name_offset + 16]),
         'id': petscii_label(header[name_offset + 18:name_offset + 20]),
         'free': free,
         'total': total,
-        'entries': image.directory((track, first), track, validate_programs),
+        'entries': entries,
     }
+
+
+def dnp_directory(image, folders):
+    """Resolve a path of directory slots against the image, including nested DIR headers."""
+    pointer = (1, 1)
+    names = []
+    seen = {pointer}
+    for slot in [*folders, None]:
+        header = image.sector(*pointer)
+        if header[2] != 0x48 or not header[0]:
+            raise StorageError('The DNP directory header is unsupported.')
+        start = tuple(header[:2])
+        entries = image.directory(start, None, False)
+        if slot is None:
+            return header, start, entries, names
+        entry = next((entry for entry in entries if entry['slot'] == slot and entry['type'] == 'DIR'
+                      and entry['closed']), None)
+        if entry is None:
+            raise StorageError('The DNP folder changed. Reopen the image.')
+        names.append(entry['name'])
+        pointer = tuple(image.data[slot + 3:slot + 5])
+        if pointer in seen:
+            raise StorageError('The DNP folder hierarchy contains a loop.')
+        seen.add(pointer)

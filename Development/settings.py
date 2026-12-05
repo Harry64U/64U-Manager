@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-DEFAULT_PORT = 8765
+DEFAULT_PORT = 64000
 
 
 def server_port(value):
@@ -21,7 +21,15 @@ def user_directory(variable, fallback):
     return Path(configured) if configured and Path(configured).is_absolute() else Path.home() / fallback
 
 
+def service_state():
+    directory = environ.get('C64U_MANAGER_SERVICE_STATE')
+    return Path(directory) if directory and Path(directory).is_absolute() else None
+
+
 def config_path():
+    service = service_state()
+    if service is not None:
+        return service / 'connection.json'
     if platform_name == 'nt':
         return Path(__file__).resolve().parent.parent / 'Data' / 'connection.json'
     return user_directory('XDG_CONFIG_HOME', '.config') / 'c64ue' / 'connection.json'

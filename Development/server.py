@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC0-1.0
 """Serve 64U Manager and its local HTTP-to-FTP adapter on IPv4 loopback."""
-from argparse import ArgumentParser
+from argparse import ArgumentParser, SUPPRESS
 from contextlib import contextmanager
 from dataclasses import asdict
 from errno import EADDRINUSE
@@ -12,15 +12,21 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+from secrets import compare_digest, token_hex
+import os
+import sys
 import socket
+import signal
 from tempfile import TemporaryFile
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
+from disk_editor import MAX_DNP_FILE, disk_editor
 from disk_boot import IEC_ADDRESSES, boot_program
 from disk_images import DIRECTORY_FORMATS, GEOMETRIES, MOUNT_FORMATS, geometry, image_format, read_directory
+from lifecycle import instance_lock, instance_record, publish_backend
 from live_fs import DownloadCancelled, DownloadFTP, VIRTUAL_DRIVE, Storage, StorageError, connect, segment
-from settings import config_path, device_address, read_settings, save_settings, server_port
+from settings import config_path, device_address, read_settings, save_settings, server_port, service_state
 
 ROOT = Path(__file__).resolve().parent
 CHUNK = 128 * 1024
@@ -165,6 +171,30 @@ def partition_entries(storage):
     return entries
 
 
+def eject_floppy(host, drive, mount_modes):
+    id = drive['id']
+    rest_request(host, 'PUT', f'/v1/drives/{id}:remove', f'disk ejection on drive {drive["number"]}')
+    drives = disk_drives(host)
+    if {**drive, 'image': ''} not in drives:
+        raise StorageError(f'The C64U did not confirm ejection on drive {drive["number"]}.')
+    mount_modes.pop(id, None)
+    return drives
+
+
+def reboot_machine(host, args, mount_modes):
+    if args.get('confirmed') is not True:
+        raise StorageError('Confirm before rebooting the C64.')
+    if args.get('ejectFloppies') is True:
+        drives = [drive for drive in disk_drives(host) if drive['id'] in ('a', 'b')]
+        for id in ('a', 'b'):
+            target = next((drive for drive in drives if drive['id'] == id), None)
+            if target and target['image']:
+                drives = eject_floppy(host, target, mount_modes)
+        if any(drive['id'] in ('a', 'b') and drive['image'] for drive in drives):
+            raise StorageError('A virtual floppy disk is still mounted. The C64 was not rebooted.')
+    rest_request(host, 'PUT', '/v1/machine:reboot', 'reboot')
+
+
 def disk_command(host, storage, command, args, mount_modes):
     location = args['location']
     parent = storage.directory(location)
@@ -194,7 +224,7 @@ def disk_command(host, storage, command, args, mount_modes):
     if command != 'disk-drives' and mode != 'readonly' and not storage.writable(location['volume']):
         raise StorageError('This storage volume requires a read-only mount.')
 
-    drives = disk_drives(host)
+    drives = [drive for drive in disk_drives(host) if drive['id'] in ('a', 'b')]
     if command == 'disk-drives':
         for drive in drives:
             drive['compatible'] = supports_image(drive, required_type)
@@ -206,13 +236,13 @@ def disk_command(host, storage, command, args, mount_modes):
         raise StorageError('The selected IEC address changed or is unsupported. Choose the drive again.')
     if target['image'] != args.get('expectedImage'):
         raise StorageError('The mounted image changed. Open the drive selection again.')
-    if target['image'] and args.get('replace') is not True:
-        raise StorageError('Replacing a mounted image requires confirmation.')
-    if any(drive['image'].casefold() == path.casefold() and (not run or drive['id'] != target['id'])
+    if any(drive['id'] != target['id'] and drive['image'].casefold() == path.casefold()
            for drive in drives):
-        raise StorageError('This disk image is already mounted.')
+        raise StorageError('This disk image is already mounted on another drive.')
     if command == 'drive-mount' and target['type'] != args['expectedType']:
         raise StorageError('The drive type changed. Choose the disk again.')
+    if target['image']:
+        eject_floppy(host, target, mount_modes)
     query = urlencode({'image': path, 'type': kind, 'mode': mode}, quote_via=quote)
     rest_request(host, 'PUT', f'/v1/drives/{target["id"]}:mount?{query}', 'drive mount')
     try:
@@ -444,6 +474,8 @@ def reu_management(host, command, args):
 
 
 class LocalServer(ThreadingHTTPServer):
+    daemon_threads = False
+
     def server_bind(self):
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
             # Winsock SO_REUSEADDR can permit a second bind to an occupied port.
@@ -459,6 +491,9 @@ class LocalServer(ThreadingHTTPServer):
         self.mount_modes = {}
         self.settings_path = config_path()
         self.replacement = None
+        self.lifecycle_lock = Lock()
+        self.stopping = Event()
+        self.instance_token = None
         self.downloads = {}
         self.downloads_lock = Lock()
 
@@ -480,7 +515,9 @@ class LocalServer(ThreadingHTTPServer):
     def update_connection(self, args):
         address = device_address(args['address'])
         port = server_port(args.get('port', self.server_port))
-        with self.storage_lock:
+        with self.storage_lock, self.lifecycle_lock:
+            if self.stopping.is_set():
+                raise ValueError('64U Manager is shutting down.')
             if self.replacement:
                 raise ValueError('The server is already switching ports.')
             replacement = None
@@ -493,6 +530,9 @@ class LocalServer(ThreadingHTTPServer):
                     raise
                 replacement.settings_path = self.settings_path
                 replacement.storage_lock = self.storage_lock
+                replacement.lifecycle_lock = self.lifecycle_lock
+                replacement.stopping = self.stopping
+                replacement.instance_token = self.instance_token
             try:
                 save_settings(self.settings_path, address, port)
             except OSError:
@@ -516,6 +556,15 @@ class Handler(SimpleHTTPRequestHandler):
     def valid_host(self):
         port = self.server.server_port
         return self.headers.get('Host') in (f'127.0.0.1:{port}', f'localhost:{port}')
+
+    def log_message(self, format, *args):
+        if sys.stderr is not None:
+            super().log_message(format, *args)
+
+    def send_head(self):
+        # Always serve the current copy even if a browser retained an older timestamp.
+        del self.headers['If-Modified-Since']
+        return super().send_head()
 
     def static(self):
         if not self.valid_host():
@@ -581,7 +630,22 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(403)
             return
         url = urlsplit(self.path)
-        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'machine-reboot', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
+        if url.path == '/api/backend-shutdown':
+            # This credential is private to the local launchers. Browsers never receive it.
+            supplied = self.headers.get('X-64U-Instance', '')
+            token = self.server.instance_token
+            if (origin is not None or self.headers.get('Sec-Fetch-Mode') is not None or
+                    not token or not supplied.isascii() or not compare_digest(token, supplied)):
+                self.send_error(403)
+                return
+            with self.server.lifecycle_lock:
+                self.server.stopping.set()
+            try:
+                self.json_response({'pid': os.getpid()})
+            finally:
+                Thread(target=self.server.shutdown, daemon=True).start()
+            return
+        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'disk-edit', 'machine-reset', 'machine-reboot', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
         command = url.path.removeprefix('/api/')
         if command not in commands or not url.path.startswith('/api/'):
             self.send_error(404)
@@ -613,7 +677,7 @@ class Handler(SimpleHTTPRequestHandler):
                         remaining -= len(block)
                     data.seek(0)
                 else:
-                    arguments = json.loads(self.rfile.read(self.length(1024 * 1024)))
+                    arguments = json.loads(self.rfile.read(self.length(4 * ((MAX_DNP_FILE + 28) // 3) + 4096 if command == 'disk-edit' else 1024 * 1024)))
                 if not isinstance(arguments, dict):
                     raise StorageError('Invalid request.')
                 if command in ('download', 'download-cancel') and (
@@ -645,21 +709,25 @@ class Handler(SimpleHTTPRequestHandler):
                         self.json_response({'error': str(error)}, 400)
                         return
                     try:
-                        self.json_response({'application': 'c64ue-pc-edition', 'value': {'address': address, 'port': port}})
+                        self.json_response({'application': 'c64ue-pc-edition', 'value': {'address': address, 'port': port}, 'pid': os.getpid(),
+                                            'service': service_state() is not None})
                     finally:
                         if replacement:
                             Thread(target=self.server.shutdown, daemon=True).start()
                     return
-                if command in REU_COMMANDS or command == 'machine-reboot':
+                if command in REU_COMMANDS or command in ('machine-reset', 'machine-reboot'):
                     with self.server.storage_lock:
                         if not self.server.target[0]:
                             raise StorageError('Enter the C64U address in Connection Settings.')
                         connected = True
                         host = self.server.target[0]
-                        if command == 'machine-reboot':
+                        if command == 'machine-reset':
                             if arguments.get('confirmed') is not True:
-                                raise StorageError('Confirm before rebooting the C64.')
-                            rest_request(host, 'PUT', '/v1/machine:reboot', 'reboot')
+                                raise StorageError('Confirm before resetting the C64.')
+                            rest_request(host, 'PUT', '/v1/machine:reset', 'reset')
+                            result = None
+                        elif command == 'machine-reboot':
+                            reboot_machine(host, arguments, self.server.mount_modes)
                             result = None
                         else:
                             result = reu_management(host, command, arguments)
@@ -675,9 +743,11 @@ class Handler(SimpleHTTPRequestHandler):
                         host = self.server.target[0]
                         storage = Storage(ftp, temp_only=self.server.temp_only,
                                           mounted_guard=lambda paths: protect_mounted(host, paths))
-                        uses_virtual = any(isinstance(arguments.get(key), dict)
-                                           and arguments[key].get('volume') == VIRTUAL_DRIVE
-                                           for key in ('location', 'destination'))
+                        locations = [arguments.get('location'), arguments.get('destination')]
+                        if command == 'disk-edit' and isinstance(arguments.get('source'), dict):
+                            locations.append(arguments['source'].get('location'))
+                        uses_virtual = any(isinstance(location, dict) and location.get('volume') == VIRTUAL_DRIVE
+                                           for location in locations)
                         if not self.server.temp_only and (command == 'volumes' or uses_virtual):
                             try:
                                 storage.partitions = partition_volumes(host, storage)
@@ -693,6 +763,8 @@ class Handler(SimpleHTTPRequestHandler):
                             result = disk_command(host, storage, command, arguments, self.server.mount_modes)
                         elif command == 'download' and download is not None:
                             result = storage.download(arguments['location'], arguments['names'], data, download.check)
+                        elif command == 'disk-edit':
+                            result = disk_editor(storage, arguments)
                         elif command == 'disk-create':
                             result = create_blank_disk(host, storage, arguments)
                         elif command == 'drive-create-dnp':
@@ -801,6 +873,7 @@ def main():
     parser.add_argument('--host', help='Override the saved C64U IPv4 address for this launch')
     parser.add_argument('--ftp-port', default=21, type=int)
     parser.add_argument('--port', type=int, help='Override the saved local HTTP port for this launch')
+    parser.add_argument('--service-stdin', action='store_true', help=SUPPRESS)
     options = parser.parse_args()
     try:
         host, port = read_settings(config_path())
@@ -810,15 +883,47 @@ def main():
             port = server_port(options.port)
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    server = LocalServer(port, host, options.ftp_port)
-    while server:
-        with server:
-            print(f'64U Manager live mode: http://127.0.0.1:{server.server_port}/', flush=True)
-            try:
-                server.serve_forever()
-            except KeyboardInterrupt:
-                break
-        server = server.replacement
+    with instance_lock('backend.lock'):
+        stop = Event()
+
+        def request_stop(*_):
+            if not stop.is_set():
+                stop.set()
+                server.stopping.set()
+                Thread(target=server.shutdown, daemon=True).start()
+
+        def monitor_service():
+            sys.stdin.buffer.read(1)
+            request_stop()
+
+        try:
+            server = LocalServer(port, host, options.ftp_port)
+        except OSError as error:
+            parser.exit(1, f'Cannot listen on localhost:{port}: {error}\n')
+        server.instance_token = token_hex(32)
+        if service_state() is not None:
+            signal.signal(signal.SIGTERM, request_stop)
+        if options.service_stdin:
+            Thread(target=monitor_service, daemon=True).start()
+        try:
+            while True:
+                with server:
+                    publish_backend(server.server_port, server.instance_token)
+                    if sys.stdout is not None:
+                        print(f'64U Manager live mode: http://localhost:{server.server_port}/', flush=True)
+                    try:
+                        if not server.stopping.is_set():
+                            server.serve_forever()
+                    except KeyboardInterrupt:
+                        server.stopping.set()
+                replacement = server.replacement
+                if server.stopping.is_set() or replacement is None:
+                    if replacement is not None:
+                        replacement.server_close()
+                    break
+                server = replacement
+        finally:
+            instance_record().unlink(missing_ok=True)
 
 
 if __name__ == '__main__':
