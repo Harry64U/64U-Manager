@@ -818,7 +818,16 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
 @media (max-width: 880px) {
   .settings-panels { grid-template-columns: minmax(0, 1fr); }
 }
-.settings-panels > section { min-block-size: 196px; align-content: start; }
+.settings-panels > section {
+  --settings-header-inset: 8px;
+  min-block-size: 196px;
+  align-content: start;
+  padding-block-start: calc(13px + var(--settings-header-inset));
+}
+.settings-panels > section > .settings-panel-heading {
+  /* Keep the fields below the header in their original positions. */
+  margin-block-end: calc(-1 * var(--settings-header-inset));
+}
 .settings-panel-heading {
   display: flex;
   align-items: center;
