@@ -13,6 +13,26 @@
 - **Settings** with separate Connection Settings and REU Settings panels for reconnecting, changing the local server port, and managing REU status, enablement, and memory size.
 - **Linux desktop launcher** with saved connection settings and a configurable localhost port. The **About** page shows the version, CC0 dedication, and independent-project statement.
 
+## Screenshots
+
+64U Manager V1.0.0 at 120% Firefox zoom, showing sample files and drive assignments.
+
+### File Manager — folders and file types
+
+![File Manager showing sample folders and files with their type, modification date, and size](screenshots/file-manager.png)
+
+### Drives — virtual floppy drives and Virtual Hard Drive
+
+![Drives page showing two mounted virtual floppy images, a Virtual Hard Drive partition, and unassigned IEC positions](screenshots/drives.png)
+
+### Settings — connection and REU controls
+
+![Settings page showing empty connection fields and the REU controls](screenshots/settings.png)
+
+### About — version and public domain dedication
+
+![About page showing version 1.0.0, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
+
 ## System requirements
 
 - Linux with Python 3.10 or later and a desktop browser. The application has been qualified on Linux with Firefox.
