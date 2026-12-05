@@ -1,4 +1,6 @@
-# Install on Linux
+# Install 64U Manager
+
+## Linux
 
 Extract the application into a folder you want to keep. Open a terminal in the extracted folder containing this guide and run:
 
@@ -14,9 +16,20 @@ python3 Development/launch.py
 
 The launcher starts the server in the background and opens your default browser. Later launches reuse the running server. Closing the browser or terminal leaves the server running. If you move the application folder, run the install command again to update the desktop entry.
 
-## Updating an existing installation
+## Updating an existing Linux installation
 
 Stop the older 64U Manager Python server before launching a newly extracted version. Closing the browser leaves that server running, and the launcher reuses a running instance on the configured port. If the new application is in a different folder, run the install command from that folder to update the desktop entry.
+
+## Portable Windows x64
+
+Use the `64U-Manager-V1.0.1-Windows-x64.zip` download. The runtime is downloaded separately during setup.
+
+1. Extract the Windows x64 ZIP to a writable local folder or USB stick. Keep the executables, `Development` and `windows` together.
+2. Double-click **64U Manager.exe**. On first use, select **OK** to download portable Python from Python.org. Setup verifies the download, displays the upstream terms and extracts the runtime into the application folder after you select **I Accept**. The browser opens automatically. Later launches start silently without Internet access. The launcher is unsigned, so Windows may show a SmartScreen warning.
+3. Follow **First connection** below. Connection settings are saved beside the launcher in `Data/connection.json`.
+4. To stop the backend, double-click **Stop 64U Manager.exe**. Wait for the stopped confirmation and dismiss it before removing a USB stick. Closing the browser leaves the backend running. If Stop reports an operation is still finishing, leave the stick connected and retry after it completes.
+
+First-time setup requires Internet access, Windows PowerShell 5.1 and a writable application folder. It installs nothing system-wide and requires no administrator privileges. See the [portable Windows notes](windows/WINDOWS-PORTABLE.md) if setup is blocked or incomplete. Favorites, Recent Files and the last folder are stored in the browser profile for the local address and port. They stay with that profile when you move the USB stick.
 
 ## C64U network services
 
@@ -40,4 +53,4 @@ The local browser address is [http://127.0.0.1:8765/](http://127.0.0.1:8765/) wi
 
 Open **Settings** and choose **Connect** in the **Connection Settings** panel to reconnect with the saved settings. To change ports, enter an available port from 1024 through 65535. A successful change opens the new localhost address in the browser. If the port is occupied, 64U Manager reports the conflict and keeps the working settings.
 
-The C64U address and local port are saved per user and reused by the launcher. See the [user guide](USER-GUIDE.md#connection-settings) for the settings location.
+The launcher reuses the saved C64U address and local port. Linux saves them per user, and portable Windows saves them in the application folder. See the [user guide](USER-GUIDE.md#connection-settings) for the settings location.

@@ -2,7 +2,7 @@
 """Per-user settings shared by the PC Edition server and launcher."""
 from ipaddress import IPv4Address
 import json
-from os import environ, replace
+from os import environ, name as platform_name, replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -22,6 +22,8 @@ def user_directory(variable, fallback):
 
 
 def config_path():
+    if platform_name == 'nt':
+        return Path(__file__).resolve().parent.parent / 'Data' / 'connection.json'
     return user_directory('XDG_CONFIG_HOME', '.config') / 'c64ue' / 'connection.json'
 
 

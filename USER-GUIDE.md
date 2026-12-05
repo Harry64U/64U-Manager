@@ -16,7 +16,7 @@ Select one file and choose **Download to PC** to receive that file directly. Sel
 - File Manager reopens the last folder it successfully opened. If the folder or storage volume is unavailable, it opens the normal default location.
 - **Recent Files** lists up to ten successfully opened, launched, mounted, or played files, with the most recent first. Selecting an entry opens its folder and highlights the file. **Clear Recent Files** clears the list and leaves the files intact.
 
-Favorites, the last folder, and recent files are stored in the browser profile for the local address and port you use to open 64U Manager. A different browser profile, hostname, or port has its own history.
+Favorites, the last folder, and recent files are stored in the browser profile for the local address and port you use to open 64U Manager. A different browser profile, hostname, or port has its own history. On Windows, those entries stay with the browser when you move the portable app to another computer.
 
 ### Create a blank floppy disk image
 
@@ -58,7 +58,7 @@ Open **Settings** and use **REU Settings** to check the current state and config
 
 On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote Control Service** and **FTP File Service** to **Enabled**. Web Remote Control Service provides the REST API used by 64U Manager. See [C64U network services](INSTALL.md#c64u-network-services) for setup.
 
-Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 8765. 64U Manager stores both values in `$XDG_CONFIG_HOME/c64ue/connection.json`, normally `~/.config/c64ue/connection.json`. The server binds to localhost.
+Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 8765. On Linux, 64U Manager stores both values in `$XDG_CONFIG_HOME/c64ue/connection.json`, normally `~/.config/c64ue/connection.json`. On portable Windows, it stores them in `Data/connection.json` beside the launcher. The server binds to localhost.
 
 ## About
 

@@ -2,6 +2,8 @@
 
 ## 1.0.1
 
+- Added a separate portable Windows x64 download with first-run portable Python setup, silent startup, and a Stop launcher. Connection settings travel with the extracted folder. The Linux downloads remain available.
+
 - Anchored the sidebar to the viewport and gave the main panels independent scrolling. The connection indicator and Reboot C64 stay aligned across all four pages.
 - Matched all six sidebar boxes in size, spacing, and border thickness. The connection label now uses the same font weight as inactive navigation buttons.
 - Updated Reboot C64 to use Logo Red and a neutral default border in the sidebar and confirmation dialog. The sidebar border stays steady while Drives loads or refreshes.

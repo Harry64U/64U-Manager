@@ -14,7 +14,8 @@ The File Manager, floppy drive, hard drive, and REU icons are 64U Manager artwor
 
 - 64U Manager uses Python and its standard library for the local server and desktop launcher. Python is a separately installed dependency. [Python history and licensing](https://docs.python.org/3/license.html)
 - The browser supplies the interface runtime, system fonts, and native image and PDF rendering. Firefox was used for qualification. [Mozilla licensing](https://www.mozilla.org/en-US/MPL/2.0/)
-- The launcher uses the Linux desktop entry format. [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry/latest/)
+- The portable Windows archive includes Windows launcher dependencies. First-time setup fetches the separately licensed Python runtime from Python.org. See [bundled runtime and toolchain notices](windows/THIRD-PARTY-NOTICES.md).
+- The Linux launcher uses the Linux desktop entry format. [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry/latest/)
 - 64U Manager communicates with the Commodore 64 Ultimate through native REST and FTP. The firmware implements those services on the device. [Ultimate REST documentation](https://1541u-documentation.readthedocs.io/en/latest/api/api_calls.html)
 
 ## Trademarks and affiliation

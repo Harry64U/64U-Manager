@@ -12,6 +12,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+import socket
 from tempfile import TemporaryFile
 from threading import Lock, Thread
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
@@ -443,6 +444,13 @@ def reu_management(host, command, args):
 
 
 class LocalServer(ThreadingHTTPServer):
+    def server_bind(self):
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            # Winsock SO_REUSEADDR can permit a second bind to an occupied port.
+            self.allow_reuse_address = False
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
     def __init__(self, port, host, ftp_port, *, temp_only=False):
         super().__init__(('127.0.0.1', port), Handler)
         self.target = (host, ftp_port)
@@ -480,7 +488,7 @@ class LocalServer(ThreadingHTTPServer):
                 try:
                     replacement = LocalServer(port, address, self.target[1], temp_only=self.temp_only)
                 except OSError as error:
-                    if error.errno == EADDRINUSE:
+                    if error.errno in (EADDRINUSE, 10048) or getattr(error, 'winerror', None) in (10013, 10048):
                         raise ValueError(f'Port {port} is already in use. Your current settings were kept.') from None
                     raise
                 replacement.settings_path = self.settings_path

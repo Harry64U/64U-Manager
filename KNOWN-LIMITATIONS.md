@@ -23,4 +23,4 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 ## REU and platform
 
 - Stock REST exposes REU enablement and configured memory size. Loading and saving plain REU images and managing GeoRAM mode remain factory-menu operations. 64U Manager applies REU settings for the current device session.
-- Linux is the qualified PC platform.
+- Linux has been qualified with Firefox. Owner testing confirmed the portable x64 Windows edition installs its runtime on first launch, starts silently, runs from USB and shuts down cleanly. The exact Windows version and build were unrecorded. Windows 10 and 11 x64 are the compatibility targets. Windows 8.0 is outside the downloaded Python runtime’s supported range, and Windows 8.1, Windows ARM64 and macOS are unqualified.
