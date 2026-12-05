@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Anchored the sidebar to the viewport and gave the main panels independent scrolling. The connection indicator and Reboot C64 stay aligned across all four pages.
+- Matched all six sidebar boxes in size, spacing, and border thickness. The connection label now uses the same font weight as inactive navigation buttons.
+- Updated Reboot C64 to use Logo Red and a neutral default border in the sidebar and confirmation dialog. The sidebar border stays steady while Drives loads or refreshes.
+- Clarified the C64U network service settings and refreshed the README screenshots.
+
 ## 1.0.0
 
 Initial public release.

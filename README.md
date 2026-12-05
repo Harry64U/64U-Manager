@@ -1,4 +1,4 @@
-# 64U Manager 1.0.0
+# 64U Manager 1.0.1
 
 64U Manager is an independent Linux desktop application for managing a Commodore 64 Ultimate. It runs a local Python server and opens its interface in your browser. It uses the device’s native REST and FTP services. Setup takes place on the PC and requires no C64U software installation or firmware changes.
 
@@ -15,7 +15,7 @@
 
 ## Screenshots
 
-64U Manager V1.0.0 at 120% Firefox zoom, showing sample files and drive assignments.
+64U Manager V1.0.1 at 120% Firefox zoom, showing sample files and drive assignments.
 
 ### File Manager — folders and file types
 
@@ -31,7 +31,7 @@
 
 ### About — version and public domain dedication
 
-![About page showing version 1.0.0, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
+![About page showing version 1.0.1, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
 
 ## System requirements
 

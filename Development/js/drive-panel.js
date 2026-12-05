@@ -176,7 +176,7 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
     const confirmed = await dialog.show({
       title: 'Reboot C64?',
       note: 'This restarts the C64 and ends the running program.',
-      accept: 'Reboot C64', destructive: true
+      accept: 'Reboot C64', acceptClass: 'reboot-confirmation', destructive: true
     });
     if (confirmed) await update(() => backend.request('machine-reboot', {confirmed: true}), 'Rebooting C64', true);
   });

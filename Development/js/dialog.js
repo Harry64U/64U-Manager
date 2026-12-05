@@ -10,13 +10,14 @@ export class OperationDialog {
     this.error = dialog.querySelector('#dialog-error');
   }
 
-  show({title, note, accept, destructive = false, fields = [], actionContent, value = () => true}) {
+  show({title, note, accept, acceptClass, destructive = false, fields = [], actionContent, value = () => true}) {
     this.active = true;
     this.title.textContent = title;
     this.note.textContent = note ?? "";
     this.note.hidden = !note;
     this.accept.textContent = accept;
     this.accept.classList.toggle('destructive', destructive);
+    if (acceptClass) this.accept.classList.add(acceptClass);
     this.accept.disabled = false;
     this.error.hidden = true;
     this.fields.replaceChildren(...fields);
@@ -25,6 +26,7 @@ export class OperationDialog {
     return new Promise(resolve => {
       this.dialog.addEventListener('close', () => {
         const response = this.dialog.returnValue === 'accept' ? value() : null;
+        if (acceptClass) this.accept.classList.remove(acceptClass);
         this.fields.replaceChildren();
         actionContent?.remove();
         this.active = false;
