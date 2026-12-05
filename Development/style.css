@@ -878,6 +878,9 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
   gap: 8px;
   text-align: center;
 }
+#settings-page :is(#connection-settings-form, #reu-page) .settings-fields > :is(label, .reu-status-field) {
+  grid-template-rows: auto 30px;
+}
 .settings-fields > :is(label, .reu-status-field) > span { align-self: center; }
 #settings-page :is(.settings-fields > label, .reu-status-field > span, .settings-help, #rom-list-tools p) {
   font-size: var(--settings-caption-size);
