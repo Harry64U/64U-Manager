@@ -72,17 +72,17 @@ To work with files, select **Virtual Hard Drive** in the File Manager’s storag
 
 ## Settings
 
-Connection Settings and REU Settings appear above the ROM Set 1 and ROM Set 2 panels. The connection status indicator remains in the sidebar.
+Connection and RAM Expansion Unit (REU) appear above the ROM Set 1 and ROM Set 2 panels. The connection status indicator remains in the sidebar.
 
-### REU Settings
+### RAM Expansion Unit (REU)
 
-Open **Settings** and use **REU Settings** to check the current state and configured memory size. 64U Manager reads these values from the C64U and leaves them as configured at startup. Select the **ON/OFF** status control to turn the REU on or off and **Memory Size** to choose a size advertised by the device. **Refresh** rereads both settings. Use the native C64U menu to load or save an REU image or manage GeoRAM mode.
+Open **Settings** and use **RAM Expansion Unit (REU)** to check the current state and configured memory size. 64U Manager reads these values from the C64U and leaves them as configured at startup. Select the **ON/OFF** status control to turn the REU on or off and **Memory Size** to choose a size advertised by the device. **Refresh** rereads both settings. Use the native C64U menu to load or save an REU image or manage GeoRAM mode.
 
-### Connection Settings
+### Connection
 
 On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote Control Service** and **FTP File Service** to **Enabled**. Web Remote Control Service provides the REST API used by 64U Manager. See [C64U network services](INSTALL.md#c64u-network-services) for setup.
 
-Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 64000 and the standard address is http://localhost:64000/. The installed service saves connection settings under `/var/lib/64u-manager/` on Linux and `%ProgramData%\64U-Manager\` on Windows. The server binds to localhost and continues running after you close the browser.
+Open **Settings** and use **Connection** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 64000 and the standard address is http://localhost:64000/. The installed service saves connection settings under `/var/lib/64u-manager/` on Linux and `%ProgramData%\64U-Manager\` on Windows. The server binds to localhost and continues running after you close the browser.
 
 ## About
 

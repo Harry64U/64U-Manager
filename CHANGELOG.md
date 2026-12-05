@@ -42,4 +42,4 @@ Initial public release.
 - Eight-position IEC Drives page for emulated drive management and native SoftIEC status.
 - Confirmed **Reboot C64** from the sidebar, with a brief notification and automatic drive-status refresh.
 - Virtual Hard Drive file access for directory-backed and DNP partitions, with native USR binary storage and blank DNP creation.
-- One Settings page with separate Connection Settings and REU Settings panels. REU status, enablement, and memory size use stock REST.
+- One Settings page with separate Connection and RAM Expansion Unit (REU) panels. REU status, enablement, and memory size use stock REST.

@@ -44,7 +44,7 @@ Web Remote Control Service provides the REST API used by 64U Manager. FTP File S
 ## First connection
 
 1. Make sure the C64U is powered on, reachable from the PC, and configured as described under [C64U network services](#c64u-network-services).
-2. In 64U Manager, open **Settings**. In **Connection Settings**, enter the C64U’s IPv4 address.
+2. In 64U Manager, open **Settings**. In **Connection**, enter the C64U’s IPv4 address.
 3. Leave **Local Server Port** at **64000** unless another application is using it. Choose **Connect**.
 4. Once the indicator reads **C64U Connected**, open **File Manager** and choose a storage volume.
 
@@ -52,6 +52,6 @@ The local browser address is [http://localhost:64000/](http://localhost:64000/) 
 
 ## Reconnect or change the local port
 
-Open **Settings** and choose **Connect** in the **Connection Settings** panel to reconnect with the saved settings. To change ports, enter an available port from 1024 through 65535. A successful change opens the new localhost address in the browser. If the port is occupied, 64U Manager reports the conflict and keeps the working settings.
+Open **Settings** and choose **Connect** in the **Connection** panel to reconnect with the saved settings. To change ports, enter an available port from 1024 through 65535. A successful change opens the new localhost address in the browser. If the port is occupied, 64U Manager reports the conflict and keeps the working settings.
 
 The installed service reuses the saved C64U address and local port across restarts. See the [user guide](USER-GUIDE.md#connection-settings) for the settings location.

@@ -34,7 +34,7 @@
 
 ### Settings — connection and REU controls
 
-![Settings page showing Connection, REU, and ROM Set 1 and ROM Set 2 panels](screenshots/settings.png)
+![Settings page showing Connection, RAM Expansion Unit (REU), and ROM Set 1 and ROM Set 2 panels](screenshots/settings.png)
 
 ### About — version and public domain dedication
 
