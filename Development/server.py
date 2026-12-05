@@ -1,0 +1,817 @@
+# SPDX-License-Identifier: CC0-1.0
+"""Serve 64U Manager and its local HTTP-to-FTP adapter on IPv4 loopback."""
+from argparse import ArgumentParser
+from contextlib import contextmanager
+from dataclasses import asdict
+from errno import EADDRINUSE
+from ftplib import Error as FTPError
+from hashlib import sha256
+from http.client import HTTPConnection, HTTPException
+from io import BytesIO
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryFile
+from threading import Lock, Thread
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
+
+from disk_boot import IEC_ADDRESSES, boot_program
+from disk_images import DIRECTORY_FORMATS, GEOMETRIES, MOUNT_FORMATS, geometry, image_format, read_directory
+from live_fs import DownloadCancelled, DownloadFTP, VIRTUAL_DRIVE, Storage, StorageError, connect, segment
+from settings import config_path, device_address, read_settings, save_settings, server_port
+
+ROOT = Path(__file__).resolve().parent
+CHUNK = 128 * 1024
+LIVE_RUNTIME = b'export const liveMode = true;\nexport const reuManagement = true;\nexport const connectionSettings = true;\n'
+STORAGE_LABELS = {
+    'usb2': 'Internal USB',
+    'usb0': 'External USB0',
+    'usb1': 'External USB1',
+    'sd': 'Internal SD',
+    'temp': 'Temp',
+    'flash': 'Flash',
+}
+DISK_COMMANDS = {'disk-directory', 'disk-drives', 'disk-mount', 'disk-mount-readonly', 'disk-mount-run'}
+BLANK_DISK_BLOCKS = {'d64': 664, 'd71': 1328, 'd81': 3160}
+DRIVE_COMMANDS = {'drive-status', 'drive-change', 'drive-mount', 'drive-create-dnp'}
+DRIVE_SLOTS = range(8, 16)
+REU_COMMANDS = {'reu-status', 'reu-change'}
+REU_CATEGORY = 'C64 and Cartridge Settings'
+REU_SETTINGS = {'mode': 'RAM Expansion Unit', 'size': 'REU Size'}
+RUNNERS = {
+    'run-prg': ('run_prg', r'\.(?:prg|p[0-9]{2})'),
+    'run-cartridge': ('run_crt', r'\.crt'),
+    'play-sid': ('sidplay', r'\.sid'),
+}
+
+
+def rest_request(host, method, path, service, body=None):
+    connection = HTTPConnection(host, timeout=10)
+    try:
+        headers = {'Content-Type': 'application/octet-stream'} if body is not None else {}
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        status = response.status
+        data = response.read(64 * 1024)
+    except (OSError, HTTPException) as error:
+        raise StorageError(f'The C64U {service} did not confirm completion. Check the C64U before retrying.') from error
+    finally:
+        connection.close()
+
+    try:
+        payload = json.loads(data)
+    except (UnicodeError, ValueError):
+        payload = None
+    errors = payload.get('errors') if isinstance(payload, dict) else None
+    if isinstance(errors, list) and errors:
+        detail = '; '.join(str(error) for error in errors)
+        raise StorageError(f'The C64U {service} rejected the request: {detail}')
+    if not 200 <= status < 300:
+        raise StorageError(f'The C64U {service} returned HTTP {status}.')
+    if errors != []:
+        raise StorageError(f'The C64U {service} did not confirm completion.')
+    return payload
+
+
+def run_file(host, storage, command, args):
+    directory = storage.directory(args['location'])
+    entry, = storage.selected(directory, [args['name']])
+    route, extension = RUNNERS[command]
+    if entry.directory or not re.fullmatch(extension, Path(entry.name).suffix.lower()):
+        raise StorageError('Select a compatible file for this action.')
+    query = urlencode({'file': directory + '/' + entry.name}, quote_via=quote)
+    rest_request(host, 'PUT', f'/v1/runners:{route}?{query}', 'program runner')
+
+
+def supports_image(drive, model):
+    return drive['enabled'] and (drive['type'] == model or model == '1541' and drive['type'] == '1571')
+
+
+def disk_drives(host, payload=None):
+    if payload is None:
+        payload = rest_request(host, 'GET', '/v1/drives', 'drive status')
+    drives = []
+    groups = payload.get('drives')
+    if not isinstance(groups, list):
+        raise StorageError('The C64U returned an invalid drive list.')
+    for group in groups:
+        if not isinstance(group, dict):
+            raise StorageError('The C64U returned an invalid drive entry.')
+        for key, item in group.items():
+            if not re.fullmatch('[a-z]', key):
+                continue
+            if not isinstance(item, dict):
+                raise StorageError('The C64U returned an invalid floppy drive.')
+            image, directory = item.get('image_file'), item.get('image_path')
+            if (not isinstance(image, str) or not isinstance(directory, str) or
+                    type(item.get('enabled')) is not bool or type(item.get('bus_id')) is not int or
+                    not isinstance(item.get('type'), str)):
+                raise StorageError('The C64U returned incomplete floppy drive status.')
+            if image and not image.startswith('/'):
+                if not directory.startswith('/'):
+                    raise StorageError('The C64U did not report the mounted image’s absolute path.')
+                image = directory.rstrip('/') + '/' + image
+            drives.append({'id': key, 'number': item['bus_id'], 'type': item['type'],
+                           'enabled': item['enabled'], 'image': image})
+    return drives
+
+
+def protect_mounted(host, paths):
+    candidates = [path.casefold() for path in paths]
+    payload = rest_request(host, 'GET', '/v1/drives', 'drive status')
+    for drive in disk_drives(host, payload):
+        image = drive['image'].casefold()
+        if any(image == path or image.startswith(path + '/') for path in candidates):
+            raise StorageError(f'The image mounted on drive {drive["number"]} is protected. Remove it on the C64U before changing it.')
+    for part in (software_drive(payload) or {}).get('partitions', []):
+        mapped = part['path'].rstrip('/').casefold()
+        if any(mapped == path or mapped.startswith(path + '/') for path in candidates):
+            raise StorageError('This path contains a Virtual Hard Drive mapping. Remove the mapping on the C64U before changing it.')
+
+
+def partition_volumes(host, storage):
+    payload = rest_request(host, 'GET', '/v1/drives', 'Virtual Hard Drive mappings')
+    drive = software_drive(payload) or {}
+    partitions = {}
+    for part in drive.get('partitions', []):
+        path = part['path'].rstrip('/')
+        if not path.startswith('/'):
+            continue
+        pieces = path[1:].split('/')
+        try:
+            for piece in pieces:
+                segment(piece)
+        except StorageError:
+            continue
+        volume = next((name for name in storage.volumes if name.casefold() == pieces[0].casefold()), None)
+        if volume is None:
+            continue
+        path = '/' + '/'.join([volume, *pieces[1:]])
+        name = 'Partition ' + str(part['id'])
+        partitions[name] = path
+    return partitions
+
+
+def partition_entries(storage):
+    entries = []
+    for name, path in storage.partitions.items():
+        volume, *folders = path[1:].split('/')
+        label = STORAGE_LABELS.get(volume.casefold(), volume)
+        display = ' · '.join((name, '/'.join([label, *folders])))
+        entries.append({'name': name, 'directory': True, 'size': None, 'displayName': display,
+                        'writable': storage.writable(volume), 'dnp': path.lower().endswith('.dnp')})
+    return entries
+
+
+def disk_command(host, storage, command, args, mount_modes):
+    location = args['location']
+    parent = storage.directory(location)
+    entry, = storage.selected(parent, [args['name']])
+    kind = image_format(entry.name)
+    path = parent + '/' + entry.name
+    if entry.directory:
+        raise StorageError('Select a supported disk image file.')
+    if command == 'disk-directory':
+        if kind not in DIRECTORY_FORMATS:
+            raise StorageError('This disk format does not support directory viewing.')
+        geometry(kind, entry.size)
+        data = BytesIO()
+        storage.retrieve(path, entry.size, data)
+        return read_directory(kind, data.getvalue())
+
+    required_type = MOUNT_FORMATS.get(kind)
+    if not required_type:
+        raise StorageError('Mounting is unavailable for this disk format.')
+    run = command == 'disk-mount-run'
+    if run and kind not in DIRECTORY_FORMATS:
+        raise StorageError('Mount, Load and Run supports D64, D71 and D81.')
+    read_only = command == 'disk-mount-readonly' or (run and not storage.writable(location['volume']))
+    mode = 'readonly' if read_only else args.get('mountMode', 'readwrite')
+    if mode not in ('readwrite', 'readonly', 'unlinked'):
+        raise StorageError('Invalid disk access mode.')
+    if command != 'disk-drives' and mode != 'readonly' and not storage.writable(location['volume']):
+        raise StorageError('This storage volume requires a read-only mount.')
+
+    drives = disk_drives(host)
+    if command == 'disk-drives':
+        for drive in drives:
+            drive['compatible'] = supports_image(drive, required_type)
+        return drives
+    target = next((drive for drive in drives if drive['id'] == args.get('drive')), None)
+    if not target or not supports_image(target, required_type):
+        raise StorageError('Select an enabled, compatible drive. 64U Manager leaves drive types unchanged.')
+    if run and (target['number'] not in IEC_ADDRESSES or target['number'] != args.get('expectedNumber')):
+        raise StorageError('The selected IEC address changed or is unsupported. Choose the drive again.')
+    if target['image'] != args.get('expectedImage'):
+        raise StorageError('The mounted image changed. Open the drive selection again.')
+    if target['image'] and args.get('replace') is not True:
+        raise StorageError('Replacing a mounted image requires confirmation.')
+    if any(drive['image'].casefold() == path.casefold() and (not run or drive['id'] != target['id'])
+           for drive in drives):
+        raise StorageError('This disk image is already mounted.')
+    if command == 'drive-mount' and target['type'] != args['expectedType']:
+        raise StorageError('The drive type changed. Choose the disk again.')
+    query = urlencode({'image': path, 'type': kind, 'mode': mode}, quote_via=quote)
+    rest_request(host, 'PUT', f'/v1/drives/{target["id"]}:mount?{query}', 'drive mount')
+    try:
+        confirmed = next((drive for drive in disk_drives(host) if drive['id'] == target['id']), None)
+    except StorageError as error:
+        raise StorageError(f'The mount request succeeded, but drive {target["number"]} could not be verified: {error}') from None
+    if not confirmed or (confirmed['number'], confirmed['type'], confirmed['enabled'], confirmed['image'].casefold()) != (
+            target['number'], target['type'], True, path.casefold()):
+        raise StorageError(f'The C64U did not confirm the expected image on drive {target["number"]}. Check the drive.')
+    mount_modes[target['id']] = (confirmed['image'].casefold(), mode)
+    if run:
+        try:
+            rest_request(host, 'POST', '/v1/runners:run_prg', 'disk startup',
+                         body=boot_program(target['number']))
+        except StorageError as error:
+            raise StorageError(f'The disk is mounted on IEC {target["number"]}, but startup could not be confirmed. {error}') from error
+    return None
+
+
+def drive_setting(host, drive, name):
+    category = 'SoftIEC Drive Settings' if drive == 'softiec' else f'Drive {drive.upper()} Settings'
+    route = f'/v1/configs/{quote(category)}/{quote(name)}'
+    payload = rest_request(host, 'GET', route, 'drive setting')
+    return route, payload.get(category, {}).get(name, {})
+
+
+def software_drive(payload):
+    for group in payload['drives']:
+        item = group.get('IEC Drive', group.get('softiec'))
+        if isinstance(item, dict) and type(item.get('bus_id')) is int and type(item.get('enabled')) is bool:
+            return {'id': 'softiec', 'number': item['bus_id'], 'enabled': item['enabled'],
+                    'type': 'DOS emulation', 'image': '',
+                    'partitions': [{'id': part['id'], 'path': part['path']} for part in item.get('partitions', [])
+                                   if isinstance(part, dict) and type(part.get('id')) is int
+                                   and isinstance(part.get('path'), str)]}
+    return None
+
+
+def create_blank_disk(host, storage, args):
+    parent = storage.directory(args['location'], write=True)
+    if storage.in_dnp(parent):
+        raise StorageError('Blank floppy disk images cannot be created inside a DNP partition.')
+    kind, name, label, disk_id = (args[key] for key in ('format', 'name', 'label', 'diskId'))
+    if not isinstance(kind, str) or kind not in BLANK_DISK_BLOCKS:
+        raise StorageError('Select D64, D71 or D81.')
+    segment(name)
+    if image_format(name) in DIRECTORY_FORMATS:
+        name = name.rsplit('.', 1)[0]
+    segment(name)
+    name += '.' + kind
+    if not isinstance(label, str) or not re.fullmatch(r'[A-Za-z0-9 ._-]{1,16}', label) or not label.strip():
+        raise StorageError('Enter a disk label of 1–16 letters, digits, spaces, periods, underscores or hyphens.')
+    if not isinstance(disk_id, str) or not re.fullmatch(r'[A-Za-z0-9]{2}', disk_id):
+        raise StorageError('Enter a two-character disk ID using letters or digits.')
+    label, disk_id = label.strip().upper(), disk_id.upper()
+    storage.destination(storage.listing(parent), name)
+    tracks = GEOMETRIES[kind][0]
+    size = sum(tracks) * 256
+    storage.check_space(parent, size)
+
+    def write(temporary, created):
+        query = urlencode({'diskname': label})
+        reply = rest_request(host, 'PUT', '/v1/files/' + quote(temporary, safe='') +
+                             ':create_' + kind + '?' + query, 'disk image creation')
+        created.append((temporary, False))
+        if reply.get('bytes_written') != size:
+            raise StorageError('The C64U did not create the expected disk image size.')
+        data = BytesIO()
+        storage.retrieve(temporary, size, data)
+        image = bytearray(data.getvalue())
+        # The REST formatter accepts a label only. Set the requested ID in the
+        # directory header and, for D81, in both allocation-map ID fields.
+        header = sum(tracks[:39 if kind == 'd81' else 17]) * 256
+        offsets = (header + 22, header + 260, header + 516) if kind == 'd81' else (header + 0xa2,)
+        for offset in offsets:
+            image[offset:offset + 2] = disk_id.encode('ascii')
+        blocks = BLANK_DISK_BLOCKS[kind]
+        expected = {'name': label, 'id': disk_id, 'free': blocks, 'total': blocks, 'entries': []}
+        if read_directory(kind, image) != expected:
+            raise StorageError('The C64U did not create the expected blank disk directory.')
+        storage.ftp.storbinary('STOR ' + temporary, BytesIO(image))
+        manifest = {'': (size, sha256(image).digest())}
+        storage.verify_tree(temporary, manifest)
+        return manifest
+
+    storage.staged(parent, name, write, storage.verify_tree)
+
+
+def create_dnp(host, storage, args):
+    parent = storage.directory(args['location'], write=True)
+    name, tracks = args['name'], args['tracks']
+    if not name.lower().endswith('.dnp') or type(tracks) is not int or not 1 <= tracks <= 255:
+        raise StorageError('Select a DNP filename and a capacity of 1–255 tracks.')
+    storage.destination(storage.listing(parent), name)
+    size = tracks * 65536
+    storage.check_space(parent, size)
+    diskname = re.sub(r'[^ -~]', '-', name[:-4].upper())[:16]
+
+    def verify(path, expected):
+        folder, filename = path.rsplit('/', 1)
+        entry, = storage.selected(folder, [filename])
+        if entry.directory or entry.size != expected:
+            raise StorageError('The C64U did not create the expected DNP image size.')
+
+    def write(temporary, created):
+        query = urlencode({'tracks': tracks, 'diskname': diskname})
+        rest_request(host, 'PUT', '/v1/files/' + quote(temporary, safe='') + ':create_dnp?' + query, 'DNP creation')
+        created.append((temporary, False))
+        verify(temporary, size)
+        return size
+
+    storage.staged(parent, name, write, verify)
+
+
+def drive_management(host, command, args, mount_modes):
+    payload = rest_request(host, 'GET', '/v1/drives', 'drive status')
+    drives = [drive for drive in disk_drives(host, payload) if drive['id'] in ('a', 'b')]
+    software = software_drive(payload)
+    other = [item for group in payload['drives'] for key, item in group.items()
+             if key not in ('a', 'b', 'IEC Drive', 'softiec')]
+    if software:
+        drives.append(software)
+
+    def available(id, number):
+        return (not any(item['id'] != id and item['number'] == number for item in drives)
+                and not any(item.get('enabled') and item.get('bus_id') == number for item in other))
+
+    def bus_setting(id):
+        return drive_setting(host, id, 'Soft Drive Bus ID' if id == 'softiec' else 'Drive Bus ID')
+
+    if command == 'drive-status':
+        for drive in drives:
+            id = drive['id']
+            if id != 'softiec':
+                image, mode = mount_modes.get(id, ('', None))
+                if not drive['image'] or drive['image'].casefold() != image:
+                    mount_modes.pop(id, None)
+                    mode = None
+                drive['mountMode'] = mode
+                _, models = drive_setting(host, id, 'Drive Type')
+                drive['types'] = list(dict.fromkeys(kind for kind in MOUNT_FORMATS.values()
+                                                    if kind in models.get('values', [])))
+            _, bus = bus_setting(id)
+            drive['numbers'] = [number for number in DRIVE_SLOTS if bus.get('min', 30) <= number <= bus.get('max', 0)
+                                and available(id, number)]
+        return drives
+
+    expected = args['expected']
+    drive = next((item for item in drives if item['id'] == expected['id']), None)
+    if not drive or any(drive[key] != expected[key] for key in ('number', 'type', 'enabled', 'image')):
+        raise StorageError('The drive changed. Refresh and try again.')
+    id = drive['id']
+    route = f'/v1/drives/{id}:'
+    action = args['action']
+    value = args.get('value')
+    if id == 'softiec' and action not in ('enabled', 'number'):
+        raise StorageError('This action only applies to an emulated floppy drive.')
+    if action == 'eject':
+        if not drive['image']:
+            return
+        endpoint, query, key, wanted = route + 'remove', {}, 'image', ''
+    elif drive['image']:
+        raise StorageError('Eject the disk before changing the drive settings.')
+    elif action == 'enabled' and type(value) is bool:
+        if value and (any(item['enabled'] and item['id'] != id and item['number'] == drive['number'] for item in drives)
+                      or any(item.get('enabled') and item.get('bus_id') == drive['number'] for item in other)):
+            raise StorageError('That IEC address is already in use.')
+        endpoint, query, key, wanted = route + ('on' if value else 'off'), {}, 'enabled', value
+    elif action == 'type':
+        _, models = drive_setting(host, id, 'Drive Type')
+        if value not in MOUNT_FORMATS.values() or value not in models.get('values', []):
+            raise StorageError('Select a supported drive type.')
+        endpoint, query, key, wanted = route + 'set_mode', {'mode': value}, 'type', value
+    elif action == 'number':
+        endpoint, bus = bus_setting(id)
+        if type(value) is not int or value not in DRIVE_SLOTS or not bus.get('min', 30) <= value <= bus.get('max', 0):
+            raise StorageError('Select a supported IEC address.')
+        if not available(id, value):
+            raise StorageError('That IEC address is already in use.')
+        query, key, wanted = {'value': value}, 'number', value
+    else:
+        raise StorageError('Invalid drive action.')
+    if drive[key] == wanted:
+        return
+    if query:
+        endpoint += '?' + urlencode(query)
+    rest_request(host, 'PUT', endpoint, 'drive change')
+    mount_modes.pop(id, None)
+    if id == 'softiec':
+        after = software_drive(rest_request(host, 'GET', '/v1/drives', 'drive status'))
+    else:
+        after = next((item for item in disk_drives(host) if item['id'] == id), None)
+    if not after or after[key] != wanted:
+        raise StorageError('The C64U did not confirm the drive change.')
+
+
+def reu_setting(host, field):
+    label = REU_SETTINGS[field]
+    route = f'/v1/configs/{quote(REU_CATEGORY)}/{quote(label)}'
+    payload = rest_request(host, 'GET', route, 'REU status')
+    setting = payload.get(REU_CATEGORY, {}).get(label, {})
+    values, current = setting.get('values'), setting.get('current')
+    if not isinstance(values, list) or not all(isinstance(value, str) for value in values) or current not in values:
+        raise StorageError('The C64U did not report a supported REU setting.')
+    return route, {'current': current, 'values': values}
+
+
+def reu_management(host, command, args):
+    mode = reu_setting(host, 'mode')[1]
+    size = reu_setting(host, 'size')[1]
+    if command == 'reu-change':
+        field, value, expected = args['field'], args['value'], args['expected']
+        if expected != {'mode': mode['current'], 'size': size['current']}:
+            raise StorageError('The REU settings changed. Refresh and try again.')
+        if mode['current'] not in ('Enabled', 'Disabled'):
+            raise StorageError('Use the native C64U menu to change GeoRAM mode.')
+        allowed = ('Enabled', 'Disabled') if field == 'mode' else size['values'] if field == 'size' else ()
+        setting = mode if field == 'mode' else size
+        if value not in allowed or value not in setting['values']:
+            raise StorageError('The requested REU setting is unavailable.')
+        if value != setting['current']:
+            route = f'/v1/configs/{quote(REU_CATEGORY)}/{quote(REU_SETTINGS[field])}'
+            rest_request(host, 'PUT', route + '?' + urlencode({'value': value}), 'REU change')
+            mode = reu_setting(host, 'mode')[1]
+            size = reu_setting(host, 'size')[1]
+            if (mode if field == 'mode' else size)['current'] != value:
+                raise StorageError('The C64U did not confirm the REU change.')
+    return {'mode': mode, 'size': size}
+
+
+class LocalServer(ThreadingHTTPServer):
+    def __init__(self, port, host, ftp_port, *, temp_only=False):
+        super().__init__(('127.0.0.1', port), Handler)
+        self.target = (host, ftp_port)
+        self.temp_only = temp_only
+        self.storage_lock = Lock()
+        self.mount_modes = {}
+        self.settings_path = config_path()
+        self.replacement = None
+        self.downloads = {}
+        self.downloads_lock = Lock()
+
+
+    @contextmanager
+    def storage_access(self, download):
+        if download is None:
+            with self.storage_lock:
+                yield
+            return
+        while not self.storage_lock.acquire(timeout=0.1):
+            download.check()
+        try:
+            download.check()
+            yield
+        finally:
+            self.storage_lock.release()
+
+    def update_connection(self, args):
+        address = device_address(args['address'])
+        port = server_port(args.get('port', self.server_port))
+        with self.storage_lock:
+            if self.replacement:
+                raise ValueError('The server is already switching ports.')
+            replacement = None
+            if port != self.server_port:
+                try:
+                    replacement = LocalServer(port, address, self.target[1], temp_only=self.temp_only)
+                except OSError as error:
+                    if error.errno == EADDRINUSE:
+                        raise ValueError(f'Port {port} is already in use. Your current settings were kept.') from None
+                    raise
+                replacement.settings_path = self.settings_path
+                replacement.storage_lock = self.storage_lock
+            try:
+                save_settings(self.settings_path, address, port)
+            except OSError:
+                if replacement:
+                    replacement.server_close()
+                raise
+            if replacement:
+                if self.target[0] == address:
+                    replacement.mount_modes = self.mount_modes
+                self.replacement = replacement
+            elif self.target[0] != address:
+                self.target = (address, self.target[1])
+                self.mount_modes.clear()
+        return address, port, replacement
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=ROOT, **kwargs)
+
+    def valid_host(self):
+        port = self.server.server_port
+        return self.headers.get('Host') in (f'127.0.0.1:{port}', f'localhost:{port}')
+
+    def static(self):
+        if not self.valid_host():
+            self.send_error(403)
+            return False
+        path = urlsplit(self.path).path
+        allowed = {'/', '/index.html', '/style.css', '/controls.css', '/icons/64u-manager-logo.png', '/icons/64u-manager-favicon.png'}
+        allowed.update('/js/' + item.name for item in (ROOT / 'js').glob('*.js'))
+        allowed.update('/icons/' + item.name for item in (ROOT / 'icons').glob('*.svg'))
+        if path not in allowed:
+            self.send_error(404)
+            return False
+        return True
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        super().end_headers()
+
+    def do_GET(self):
+        if self.static():
+            if urlsplit(self.path).path == '/js/runtime.js':
+                self.bytes_response(LIVE_RUNTIME, 'text/javascript')
+            else:
+                super().do_GET()
+
+    def do_HEAD(self):
+        if self.static():
+            if urlsplit(self.path).path == '/js/runtime.js':
+                self.header('text/javascript', len(LIVE_RUNTIME))
+            else:
+                super().do_HEAD()
+
+    def header(self, content_type, size=None, status=200, name=None):
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        if size is not None:
+            self.send_header('Content-Length', str(size))
+        if name is not None:
+            self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(name, safe=''))
+        self.end_headers()
+
+    def bytes_response(self, data, content_type, status=200):
+        self.header(content_type, len(data), status)
+        self.wfile.write(data)
+
+    def json_response(self, payload, status=200):
+        self.bytes_response(json.dumps(payload).encode(), 'application/json', status)
+
+    def length(self, limit=None):
+        try:
+            length = int(self.headers.get('Content-Length', ''))
+        except ValueError as error:
+            raise StorageError('A valid Content-Length is required.') from error
+        if length < 0 or (limit is not None and length > limit):
+            raise StorageError('The request exceeds the supported size.')
+        return length
+
+    def do_POST(self):
+        origin = self.headers.get('Origin')
+        if (not self.valid_host() or self.headers.get('X-C64UE-Request') != '1'
+                or origin not in (None, 'http://' + self.headers.get('Host', ''))):
+            self.send_error(403)
+            return
+        url = urlsplit(self.path)
+        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'machine-reboot', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
+        command = url.path.removeprefix('/api/')
+        if command not in commands or not url.path.startswith('/api/'):
+            self.send_error(404)
+            return
+        connected = False
+        output_started = False
+        download = None
+        streaming = command in ('transfer', 'remove', 'duplicate')
+
+        def emit(payload):
+            self.wfile.write(json.dumps(payload).encode() + b'\n')
+            self.wfile.flush()
+
+        def progress(done, total, unit):
+            emit({'progress': [done, total, unit]})
+
+        try:
+            with TemporaryFile() as data:
+                if command == 'upload':
+                    query = parse_qs(url.query, strict_parsing=True)
+                    length = self.length()
+                    arguments = json.loads(query['metadata'][0])
+                    remaining = length
+                    while remaining:
+                        block = self.rfile.read(min(CHUNK, remaining))
+                        if not block:
+                            raise StorageError('The browser did not finish sending the upload.')
+                        data.write(block)
+                        remaining -= len(block)
+                    data.seek(0)
+                else:
+                    arguments = json.loads(self.rfile.read(self.length(1024 * 1024)))
+                if not isinstance(arguments, dict):
+                    raise StorageError('Invalid request.')
+                if command in ('download', 'download-cancel') and (
+                        'downloadId' in arguments or command == 'download-cancel'):
+                    token = arguments.get('downloadId')
+                    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f-]{36}', token):
+                        raise StorageError('Invalid download identifier.')
+                    if command == 'download-cancel':
+                        with self.server.downloads_lock:
+                            active = self.server.downloads.get(token)
+                        if active is not None:
+                            active.cancel()
+                            active.done.wait()
+                        self.json_response({'value': active is not None})
+                        return
+                    with self.server.downloads_lock:
+                        if token in self.server.downloads:
+                            raise StorageError('This download is already active.')
+                        download = DownloadFTP()
+                        self.server.downloads[token] = download
+                if command == 'local-settings':
+                    replacement = None
+                    try:
+                        if 'address' in arguments:
+                            address, port, replacement = self.server.update_connection(arguments)
+                        else:
+                            address, port = self.server.target[0], self.server.server_port
+                    except (OSError, ValueError) as error:
+                        self.json_response({'error': str(error)}, 400)
+                        return
+                    try:
+                        self.json_response({'application': 'c64ue-pc-edition', 'value': {'address': address, 'port': port}})
+                    finally:
+                        if replacement:
+                            Thread(target=self.server.shutdown, daemon=True).start()
+                    return
+                if command in REU_COMMANDS or command == 'machine-reboot':
+                    with self.server.storage_lock:
+                        if not self.server.target[0]:
+                            raise StorageError('Enter the C64U address in Connection Settings.')
+                        connected = True
+                        host = self.server.target[0]
+                        if command == 'machine-reboot':
+                            if arguments.get('confirmed') is not True:
+                                raise StorageError('Confirm before rebooting the C64.')
+                            rest_request(host, 'PUT', '/v1/machine:reboot', 'reboot')
+                            result = None
+                        else:
+                            result = reu_management(host, command, arguments)
+                    self.json_response({'value': result, 'connected': True})
+                    return
+                with self.server.storage_access(download):
+                    if not self.server.target[0]:
+                        raise StorageError('Enter the C64U address in Connection Settings.')
+                    ftp_connection = (connect(*self.server.target) if download is None
+                                      else connect(*self.server.target, download=download))
+                    with ftp_connection as ftp:
+                        connected = True
+                        host = self.server.target[0]
+                        storage = Storage(ftp, temp_only=self.server.temp_only,
+                                          mounted_guard=lambda paths: protect_mounted(host, paths))
+                        uses_virtual = any(isinstance(arguments.get(key), dict)
+                                           and arguments[key].get('volume') == VIRTUAL_DRIVE
+                                           for key in ('location', 'destination'))
+                        if not self.server.temp_only and (command == 'volumes' or uses_virtual):
+                            try:
+                                storage.partitions = partition_volumes(host, storage)
+                            except StorageError:
+                                if uses_virtual:
+                                    raise
+                        if streaming:
+                            self.header('application/x-ndjson')
+                            output_started = True
+                        if command in RUNNERS:
+                            result = run_file(host, storage, command, arguments)
+                        elif command in DISK_COMMANDS or command == 'drive-mount':
+                            result = disk_command(host, storage, command, arguments, self.server.mount_modes)
+                        elif command == 'download' and download is not None:
+                            result = storage.download(arguments['location'], arguments['names'], data, download.check)
+                        elif command == 'disk-create':
+                            result = create_blank_disk(host, storage, arguments)
+                        elif command == 'drive-create-dnp':
+                            result = create_dnp(host, storage, arguments)
+                        elif command in DRIVE_COMMANDS:
+                            result = drive_management(host, command, arguments, self.server.mount_modes)
+                        else:
+                            result = self.perform(storage, command, arguments, data, progress,
+                                                  length if command == 'upload' else None)
+                if streaming:
+                    emit({'value': result, 'connected': True})
+                elif command == 'download':
+                    if download is not None:
+                        download.check()
+                    name, content_type = result
+                    size = data.tell()
+                    data.seek(0)
+                    self.header(content_type, size, name=name)
+                    output_started = True
+                    while chunk := data.read(CHUNK):
+                        if download is not None:
+                            download.check()
+                        self.wfile.write(chunk)
+                else:
+                    self.json_response({'value': result, 'connected': True})
+        except (DownloadCancelled, KeyError, TypeError, ValueError, FTPError, StorageError, OSError, EOFError) as error:
+            if download is not None and download.cancelled.is_set():
+                if not output_started:
+                    # An empty HTTP connection close can make Firefox replay the POST.
+                    try:
+                        self.json_response({'cancelled': True})
+                    except OSError:
+                        pass
+                return
+            if isinstance(error, (BrokenPipeError, ConnectionResetError)):
+                if not output_started:
+                    try:
+                        self.json_response({'error': str(error), 'connected': False}, 502)
+                    except OSError:
+                        pass
+                return
+            cause = error
+            while cause:
+                if isinstance(cause, (OSError, EOFError, HTTPException)):
+                    connected = False
+                cause = cause.__cause__
+            if isinstance(error, (KeyError, TypeError, ValueError)):
+                message = 'Invalid request.'
+            else:
+                message = str(error) or 'The FTP connection closed unexpectedly.'
+            payload = {'error': message, 'connected': connected}
+            if output_started:
+                if streaming:
+                    emit(payload)
+            else:
+                self.json_response(payload, 400 if connected else 502)
+
+        finally:
+            if download is not None:
+                with self.server.downloads_lock:
+                    del self.server.downloads[token]
+                    download.done.set()
+
+    @staticmethod
+    def perform(storage, command, args, data, progress, length):
+        if command == 'volumes':
+            volumes = [{'id': name, 'label': STORAGE_LABELS.get(name.casefold(), name),
+                        'detail': 'Writable' if storage.writable(name) else 'Read-only',
+                        'writable': storage.writable(name)} for name in storage.volumes]
+            if storage.partitions:
+                entries = partition_entries(storage)
+                volumes.append({'id': VIRTUAL_DRIVE, 'label': 'Virtual Hard Drive',
+                                'writable': any(entry['writable'] for entry in entries), 'partitions': entries})
+            return volumes
+        location = args['location']
+        if command == 'list':
+            if location == {'volume': VIRTUAL_DRIVE, 'path': []}:
+                return partition_entries(storage)
+            directory = storage.directory(location)
+            entries = [asdict(entry) for entry in storage.listing(directory)]
+            if location['volume'] == VIRTUAL_DRIVE and not storage.in_dnp(directory):
+                for entry in entries:
+                    if not entry['directory'] and entry['name'].lower().endswith('.dnp'):
+                        entry['browseDnp'] = True
+            return entries
+        if command == 'mkdir':
+            storage.mkdir(location, args['name'])
+        elif command == 'rename':
+            storage.rename(location, args['old'], args['name'], args.get('replacement'))
+        elif command == 'remove':
+            storage.remove(location, args['names'], progress)
+        elif command == 'duplicate':
+            storage.duplicate(location, args['names'], progress)
+        elif command == 'transfer':
+            if type(args['move']) is not bool:
+                raise StorageError('Invalid transfer mode.')
+            storage.transfer(location, args['names'], args['destination'], args['move'], progress, args.get('replacements'))
+        elif command == 'upload':
+            storage.upload(location, args['name'], data, length, args.get('replacement'))
+        elif command == 'download':
+            return storage.download(location, args['names'], data)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--host', help='Override the saved C64U IPv4 address for this launch')
+    parser.add_argument('--ftp-port', default=21, type=int)
+    parser.add_argument('--port', type=int, help='Override the saved local HTTP port for this launch')
+    options = parser.parse_args()
+    try:
+        host, port = read_settings(config_path())
+        if options.host is not None:
+            host = device_address(options.host)
+        if options.port is not None:
+            port = server_port(options.port)
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
+    server = LocalServer(port, host, options.ftp_port)
+    while server:
+        with server:
+            print(f'64U Manager live mode: http://127.0.0.1:{server.server_port}/', flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                break
+        server = server.replacement
+
+
+if __name__ == '__main__':
+    main()

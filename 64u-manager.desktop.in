@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: CC0-1.0
+[Desktop Entry]
+Type=Application
+Name=64U Manager
+Comment=Manage your Commodore 64 Ultimate
+Exec={exec_command}
+Icon={icon_path}
+Terminal=false
+Categories=Utility;

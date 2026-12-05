@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: CC0-1.0 */
+:root {
+  --screen-background: #080810;
+  --panel-background: #000;
+  --ui-border-width: 2px;
+  --control-radius: 8px;
+  background: var(--screen-background);
+}
+:where(button:not(.state-switch), select),
+::file-selector-button {
+  --ui-border-color: var(--control-line, #8a949f);
+  background: #000;
+  color: #fff;
+  border: var(--ui-border-width) solid var(--ui-border-color);
+}
+:where(button:not(.state-switch)):enabled,
+::file-selector-button { color: var(--heading-color, #E5A04B); }
+:where(button:not(.state-switch), select):is(:hover, .primary, [aria-current], [aria-expanded="true"], [aria-pressed="true"]),
+input[type="file"]:hover::file-selector-button {
+  --ui-border-color: var(--heading-color, #E5A04B);
+}
+:where(button:not(.state-switch), select):disabled,
+input[type="file"]:disabled::file-selector-button {
+  color: var(--disabled-text, #8a929c);
+  --ui-border-color: var(--divider, #343c45);
+}
+select option {
+  background: #000;
+  color: #fff;
+}
+select option:disabled { color: var(--disabled-text, #8a929c); }
+
+:where(button:not(.state-switch), select:not(.drive-image),
+       input:not([type="checkbox"], [type="radio"])),
+::file-selector-button {
+  border-radius: var(--control-radius);
+}

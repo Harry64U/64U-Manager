@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.612648 -0.612648 33.225296 33.225296">
+  <defs>
+    <path id="rom-body" d="M8.1 1h5.3a2.6 2.6 0 0 0 5.2 0h5.3A1.1 1.1 0 0 1 25 2.1v27.8a1.1 1.1 0 0 1-1.1 1.1H8.1A1.1 1.1 0 0 1 7 29.9V2.1A1.1 1.1 0 0 1 8.1 1Z"/>
+    <mask id="rom-exterior" x="-1" y="-1" width="34" height="34" maskUnits="userSpaceOnUse">
+      <rect x="-1" y="-1" width="34" height="34" fill="#fff"/>
+      <use href="#rom-body" fill="#000"/>
+    </mask>
+  </defs>
+  <path d="M2 3.75h5m-5 4.9h5m-5 4.9h5m-5 4.9h5m-5 4.9h5m-5 4.9h5M25 3.75h5m-5 4.9h5m-5 4.9h5m-5 4.9h5m-5 4.9h5m-5 4.9h5" fill="none" stroke="#C7CDD3" stroke-width="1.8" stroke-linecap="round" mask="url(#rom-exterior)"/>
+  <use href="#rom-body" fill="#000000"/>
+  <g fill="none" stroke="#40B850" stroke-linejoin="round">
+    <use href="#rom-body" stroke-width="1.9" mask="url(#rom-exterior)"/>
+    <use href="#rom-body" stroke-width=".95"/>
+  </g>
+</svg>

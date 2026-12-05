@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.0.0
+
+Initial public release.
+
+- Linux desktop launcher with the 64U Manager icon, automatic local server startup, and default browser handoff.
+- Persistent C64U address and configurable localhost port, with reconnection and occupied-port handling.
+- Graphical File Manager with SD and USB browsing, verified file transfers, text editing, date sorting, disk directory browsing, and supported program and media launch.
+- Blank D64, D71, and D81 creation with configurable image names, disk labels, and IDs.
+- ZIP downloads for one or more folders, with cancellation that stops preparation and cleans up the incomplete archive.
+- Compact File Manager properties with consistent modification dates and disk labels, IDs, and allocation counts for supported images.
+- Favorite Folders, automatic last-folder restoration, and a ten-item Recent Files history stored locally in the browser.
+- Coordinated page accents, rounded controls and notifications, and an About page with release version, CC0 dedication, and independent-project statement.
+- Eight-position IEC Drives page for emulated drive management and native SoftIEC status.
+- Confirmed **Reboot C64** from the sidebar, with a brief notification and automatic drive-status refresh.
+- Virtual Hard Drive file access for directory-backed and DNP partitions, with native USR binary storage and blank DNP creation.
+- One Settings page with separate Connection Settings and REU Settings panels. REU status, enablement, and memory size use stock REST.
