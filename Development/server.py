@@ -11,6 +11,7 @@ from io import BytesIO
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+from functools import partial
 import re
 from secrets import compare_digest, token_hex
 import os
@@ -26,6 +27,7 @@ from disk_boot import IEC_ADDRESSES, boot_program
 from disk_images import DIRECTORY_FORMATS, GEOMETRIES, MOUNT_FORMATS, geometry, image_format, read_directory
 from lifecycle import instance_lock, instance_record, publish_backend
 from live_fs import DownloadCancelled, DownloadFTP, VIRTUAL_DRIVE, Storage, StorageError, connect, segment
+from rom_switch import (available_roms, load_selections, public_selections, rom_status, save_selection, switch_roms)
 from settings import config_path, device_address, read_settings, save_settings, server_port, service_state
 
 ROOT = Path(__file__).resolve().parent
@@ -53,10 +55,13 @@ RUNNERS = {
 }
 
 
-def rest_request(host, method, path, service, body=None):
+def rest_request(host, method, path, service, body=None, *, raw=False, json_body=None):
     connection = HTTPConnection(host, timeout=10)
     try:
         headers = {'Content-Type': 'application/octet-stream'} if body is not None else {}
+        if json_body is not None:
+            body = json.dumps(json_body).encode()
+            headers = {'Content-Type': 'application/json'}
         connection.request(method, path, body=body, headers=headers)
         response = connection.getresponse()
         status = response.status
@@ -66,6 +71,8 @@ def rest_request(host, method, path, service, body=None):
     finally:
         connection.close()
 
+    if raw and 200 <= status < 300:
+        return data
     try:
         payload = json.loads(data)
     except (UnicodeError, ValueError):
@@ -645,7 +652,7 @@ class Handler(SimpleHTTPRequestHandler):
             finally:
                 Thread(target=self.server.shutdown, daemon=True).start()
             return
-        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'disk-edit', 'machine-reset', 'machine-reboot', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
+        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'disk-edit', 'machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
         command = url.path.removeprefix('/api/')
         if command not in commands or not url.path.startswith('/api/'):
             self.send_error(404)
@@ -715,7 +722,7 @@ class Handler(SimpleHTTPRequestHandler):
                         if replacement:
                             Thread(target=self.server.shutdown, daemon=True).start()
                     return
-                if command in REU_COMMANDS or command in ('machine-reset', 'machine-reboot'):
+                if command in REU_COMMANDS or command in ('machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection'):
                     with self.server.storage_lock:
                         if not self.server.target[0]:
                             raise StorageError('Enter the C64U address in Connection Settings.')
@@ -729,6 +736,25 @@ class Handler(SimpleHTTPRequestHandler):
                         elif command == 'machine-reboot':
                             reboot_machine(host, arguments, self.server.mount_modes)
                             result = None
+                        elif command in ('rom-status', 'rom-switch', 'rom-selection'):
+                            device_request = partial(rest_request, host)
+                            path = self.server.settings_path.with_name('rom-sets.json')
+                            if command == 'rom-status':
+                                selections = load_selections(path)
+                                result = {**rom_status(device_request, selections), 'selections': public_selections(selections)}
+                            else:
+                                with connect(*self.server.target) as ftp:
+                                    storage = Storage(ftp)
+                                    if command == 'rom-selection':
+                                        options = available_roms(device_request, storage)
+                                        selections = (save_selection(path, storage, arguments.get('mode'),
+                                                                     arguments['selection'], options)
+                                                      if 'selection' in arguments else load_selections(path))
+                                        result = {'selections': public_selections(selections), 'options': options}
+                                    else:
+                                        selections = load_selections(path)
+                                        result = {**switch_roms(device_request, storage, arguments, selections),
+                                                  'selections': public_selections(selections)}
                         else:
                             result = reu_management(host, command, arguments)
                     self.json_response({'value': result, 'connected': True})

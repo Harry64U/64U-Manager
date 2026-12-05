@@ -20,7 +20,13 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 - SoftIEC status reports partition numbers and paths. 64U Manager uses those fields as labels because custom partition names are unavailable through the status endpoint.
 - Stock REST cannot add or remove SoftIEC partition mappings. Use the native factory menu to manage mappings and save them as defaults. **Create DNP** creates a file and leaves partition mappings unchanged.
 
+## ROM sets
+
+- The C64U exposes the built-in KERNAL and compatible files registered in internal Flash. Register custom ROMs using the native menu. 64U Manager does not install ROM files or write settings to Flash.
+- Activation requires empty virtual floppy drives and restarts the C64. A physical power cycle returns to the device's saved configuration.
+- The app checks the visible KERNAL bytes and firmware-reported drive ROM names. Stock REST cannot detect a temporary drive ROM loaded outside the app.
+
 ## REU and platform
 
 - Stock REST exposes REU enablement and configured memory size. Loading and saving plain REU images and managing GeoRAM mode remain factory-menu operations. 64U Manager applies REU settings for the current device session.
-- The Windows service installer targets Windows 10 and 11 x64. The owner verified Windows service installation on physical Windows hardware. The Linux and Windows V1.0.2 production packages are pending final owner installation testing.
+- The Windows service installer targets Windows 10 and 11 x64. The owner previously verified the V1.0.2 Windows service installer on physical hardware. V1.0.3 Windows installation and Linux startup after a physical reboot still require owner qualification.

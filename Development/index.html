@@ -21,6 +21,10 @@
     <symbol id="nav-icon-settings" viewBox="0 0 24 24">
       <path d="M18.47 9.32 L18.82 10.43 L20.89 10.59 L20.89 13.41 L18.82 13.57 L18.47 14.68 L17.94 15.71 L19.28 17.29 L17.29 19.28 L15.71 17.94 L14.68 18.47 L13.57 18.82 L13.41 20.89 L10.59 20.89 L10.43 18.82 L9.32 18.47 L8.29 17.94 L6.71 19.28 L4.72 17.29 L6.06 15.71 L5.53 14.68 L5.18 13.57 L3.11 13.41 L3.11 10.59 L5.18 10.43 L5.53 9.32 L6.06 8.29 L4.72 6.71 L6.71 4.72 L8.29 6.06 L9.32 5.53 L10.43 5.18 L10.59 3.11 L13.41 3.11 L13.57 5.18 L14.68 5.53 L15.71 6.06 L17.29 4.72 L19.28 6.71 L17.94 8.29 Z"/><circle cx="12" cy="12" r="2.75"/>
     </symbol>
+    <symbol id="nav-icon-rom" viewBox="0 0 24 24">
+      <rect x="6" y="3.5" width="12" height="17" rx="2"/>
+      <path d="M3 7h3m-3 5h3m-3 5h3m12-10h3m-3 5h3m-3 5h3M10 3.5a2 2 0 0 0 4 0"/>
+    </symbol>
     <symbol id="nav-icon-about" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
     </symbol>
@@ -28,7 +32,7 @@
   <aside class="sidebar">
     <div class="sidebar-brand">
       <img class="brand" src="icons/64u-manager-logo.png" alt="64U Manager" width="227" height="171">
-      <p class="app-version">Version 1.0.2</p>
+      <p class="app-version">Version 1.0.3</p>
     </div>
     <nav aria-label="Workspace">
       <button data-page="files" aria-current="page"><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-files"/></svg></span>File Manager</button>
@@ -153,6 +157,38 @@
             </div>
           </div>
         </section>
+        <header id="rom-list-tools" class="section-title" aria-labelledby="rom-settings-title" hidden>
+          <div class="rom-settings-title-group">
+            <span class="section-icon" aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-rom"/></svg></span>
+            <h2 id="rom-settings-title">ROM Settings</h2>
+          </div>
+          <p>Load Custom ROMs via the menu on the C64U to register them.</p>
+          <button type="button" id="refresh-rom-list">Refresh ROM List</button>
+        </header>
+        <section class="drive-card rom-settings" aria-labelledby="standard-rom-title" data-rom-set="standard" hidden>
+          <header class="settings-panel-heading">
+            <h2 id="standard-rom-title">Standard ROM Selection</h2>
+            <button type="button" class="activate-rom-set" disabled><span>Use This ROM Set</span></button>
+          </header>
+          <form id="standard-rom-form" class="rom-settings-form">
+            <div class="settings-fields rom-kernal-row">
+              <button type="submit" disabled>Save ROM Set</button>
+            </div>
+            <div class="settings-fields rom-drive-row"></div>
+          </form>
+        </section>
+        <section class="drive-card rom-settings" aria-labelledby="alternate-rom-title" data-rom-set="alternate" hidden>
+          <header class="settings-panel-heading">
+            <h2 id="alternate-rom-title">Alternate ROM Selection</h2>
+            <button type="button" class="activate-rom-set" disabled><span>Use This ROM Set</span></button>
+          </header>
+          <form id="alternate-rom-form" class="rom-settings-form">
+            <div class="settings-fields rom-kernal-row">
+              <button type="submit" disabled>Save ROM Set</button>
+            </div>
+            <div class="settings-fields rom-drive-row"></div>
+          </form>
+        </section>
       </div>
     </section>
     <section id="about-page" aria-labelledby="about-title" hidden>
@@ -163,7 +199,7 @@
       <div class="about-content">
         <div class="about-product">
           <h2>64U Manager</h2>
-          <p class="about-version">Version 1.0.2</p>
+          <p class="about-version">Version 1.0.3</p>
           <p>Management application for the Commodore 64 Ultimate.</p>
         </div>
         <h3>Public Domain Software</h3>
@@ -185,6 +221,9 @@
         <button value="accept" id="dialog-accept" class="primary">Continue</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="rom-activation-progress" aria-labelledby="rom-activation-status">
+    <p id="rom-activation-status" role="status">Activating ROM set and restarting C64</p>
   </dialog>
   <dialog id="viewer" aria-labelledby="viewer-title">
     <header class="viewer-header">

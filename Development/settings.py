@@ -48,12 +48,7 @@ def device_address(value):
 
 
 def read_settings(path):
-    try:
-        settings = json.loads(path.read_text(encoding='utf-8'))
-    except (FileNotFoundError, ValueError, UnicodeError):
-        settings = {}
-    if not isinstance(settings, dict):
-        settings = {}
+    settings = read_json_settings(path)
     try:
         address = device_address(settings.get('address'))
     except ValueError:
@@ -65,12 +60,24 @@ def read_settings(path):
     return address, port
 
 
+def read_json_settings(path):
+    try:
+        settings = json.loads(path.read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError, UnicodeError):
+        return {}
+    return settings if isinstance(settings, dict) else {}
+
+
 def save_settings(path, address, port):
+    save_json_settings(path, {'address': address, 'port': port})
+
+
+def save_json_settings(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as output:
         temporary = Path(output.name)
         try:
-            json.dump({'address': address, 'port': port}, output)
+            json.dump(value, output)
             output.write('\n')
             output.close()
             replace(temporary, path)

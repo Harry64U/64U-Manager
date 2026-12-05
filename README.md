@@ -1,9 +1,10 @@
-# 64U Manager 1.0.2
+# 64U Manager 1.0.3
 
 64U Manager is an independent browser-based application for Linux and Windows that manages a Commodore 64 Ultimate. It runs a local Python server and opens its interface in your browser. It uses the device’s native REST and FTP services. Setup takes place on the PC and requires no C64U software installation or firmware changes.
 
 ## Features
 
+- **Standard and Alternate ROM sets** in Settings. Save a KERNAL and separate 1541, 1571, and 1581 choices for both virtual drives. Use the built-in KERNAL or a compatible ROM registered through the native C64U menu, then choose **Refresh ROM List**. **Use This ROM Set** applies the saved choices and automatically reboots the C64 after confirmation. A green indicator identifies the verified active set. ROM changes are session-only.
 - **Integrated Disk Editor** for D64, D71, D81, and DNP. Select multiple files and copy them directly between images. Rename, delete, upload, and download files, resolve duplicate filenames, and see remaining free blocks. Browse and create DNP subdirectories. Mounted images are protected and writes are verified before commit.
 - **Integrated PDF viewer on Linux and Windows** for reading game manuals, instruction booklets, maps, and reference documents directly in File Manager. Open a PDF with **View** to read it in the app.
 - **File Manager** for SD, USB, Temp, and Virtual Hard Drive storage, with file transfers, search, sorting, text editing, and file properties. Download individual files or create a ZIP from one or more folders. Cancel a download while it is being prepared.
@@ -12,12 +13,12 @@
 - **Drives** for mounting and ejecting disk images, choosing supported drive types and IEC addresses, and controlling the emulated floppy drives.
 - **Machine controls** include Reset C64 and Reboot C64 with optional virtual floppy ejection. Mounting another image automatically ejects the current disk from the selected virtual floppy drive.
 - **Virtual Hard Drive** for browsing native SoftIEC mappings, working inside DNP images, and creating blank DNP images.
-- **Settings** with separate Connection Settings and REU Settings panels for reconnecting, changing the local server port, and managing REU status, enablement, and memory size.
+- **Redesigned Settings** with Connection and REU panels above the two ROM panels. The REU control shows a clickable ON/OFF state beside Memory Size, with Refresh in the header.
 - **Background installation** for Linux (SysVinit or systemd) and Windows x64 (Setup.exe). The service starts at boot and the installer opens the browser after setup. Bookmark http://localhost:64000/ for daily use.
 
 ## Screenshots
 
-64U Manager V1.0.2 at 120% Firefox zoom, showing sample files and drive assignments.
+64U Manager V1.0.3 at 120% Firefox zoom, showing sample files and drive assignments.
 
 ### File Manager — folders and file types
 
@@ -33,11 +34,11 @@
 
 ### Settings — connection and REU controls
 
-![Settings page showing empty connection fields and the REU controls](screenshots/settings.png)
+![Settings page showing Connection, REU, and Standard and Alternate ROM panels](screenshots/settings.png)
 
 ### About — version and public domain dedication
 
-![About page showing version 1.0.2, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
+![About page showing version 1.0.3, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
 
 ## System requirements
 
@@ -56,7 +57,7 @@ The project owner dedicates the original project-owned 64U Manager source code, 
 - [Windows installer build instructions](windows/BUILD-SERVICE.md)
 - [User guide](USER-GUIDE.md)
 - [Known limitations](KNOWN-LIMITATIONS.md)
-- [V1.0.2 release notes](RELEASE-NOTES.md) and [Changelog](CHANGELOG.md)
+- [V1.0.3 release notes](RELEASE-NOTES.md) and [Changelog](CHANGELOG.md)
 - [Artwork, dependencies, and trademarks](ATTRIBUTION.md)
 
 64U Manager is independent of Commodore and is not affiliated with, endorsed by, or sponsored by Commodore. Commodore and Commodore 64 Ultimate are used to identify the supported hardware. Trademarks belong to their respective owners.

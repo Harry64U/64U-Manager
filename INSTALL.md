@@ -4,7 +4,7 @@ The installed service starts automatically at boot and stays running when you cl
 
 ## Linux
 
-From a desktop session on Debian or Devuan, extract **64U-Manager-V1.0.2-Linux.tar.gz** and run:
+From a desktop session on Debian or Devuan, extract **64U-Manager-V1.0.3-Linux.tar.gz** and run:
 
 ```sh
 ./linux/install.sh
@@ -16,13 +16,17 @@ To upgrade, run the installer again. It waits for existing work to finish and pr
 
 ## Windows x64
 
-On Windows 10 or 11, run **64U-Manager-V1.0.2-Windows-x64-Setup.exe** and approve the normal administrator prompt. The default destination is `C:\Program Files\64U Manager`. For a different destination, choose an empty, administrator-managed directory on a fixed NTFS drive. First-time setup needs Internet access and Windows PowerShell. It downloads the pinned official Python runtime directly from Python.org, verifies it and asks you to accept its terms before installing it locally.
+On Windows 10 or 11, run **64U-Manager-V1.0.3-Windows-x64-Setup.exe** and approve the normal administrator prompt. The default destination is `C:\Program Files\64U Manager`. For a different destination, choose an empty, administrator-managed directory on a fixed NTFS drive. First-time setup needs Internet access and Windows PowerShell. It downloads the pinned official Python runtime directly from Python.org, verifies it and asks you to accept its terms before installing it locally.
 
 Setup registers **64U Manager** as an automatic Windows service with recovery. Once the service is responding, Setup opens the default browser and closes automatically on success. An installation error leaves Setup open with the error message. Windows restarts the service after boot without opening a browser. To upgrade or repair, run Setup in the same location. Use **Settings → Apps → Installed apps** or `Uninstall.exe` to remove the service and application. Upgrades and uninstall preserve `%ProgramData%\64U-Manager\connection.json`.
 
+## Upgrade from V1.0.2
+
+Run the V1.0.3 installer for your platform over the existing installation. The service retains the saved C64U address and local port. Keep the same browser profile and address to retain Favorites, Recent Files, and the last folder. The first upgrade preserves the old settings and makes Standard and Alternate ROM selections available in Settings.
+
 ## Verify a download
 
-Compare the downloaded file's SHA-256 digest with its matching `.sha256` file. On Linux, run `sha256sum -c 64U-Manager-V1.0.2-Linux.tar.gz.sha256` from the download directory. On Windows, run `Get-FileHash .\64U-Manager-V1.0.2-Windows-x64-Setup.exe -Algorithm SHA256` in PowerShell.
+Compare the downloaded file's SHA-256 digest with its matching `.sha256` file. On Linux, run `sha256sum -c 64U-Manager-V1.0.3-Linux.tar.gz.sha256` from the download directory. On Windows, run `Get-FileHash .\64U-Manager-V1.0.3-Windows-x64-Setup.exe -Algorithm SHA256` in PowerShell.
 
 ## Switching from a launcher-based edition
 

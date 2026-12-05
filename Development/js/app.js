@@ -1666,6 +1666,179 @@ if (liveMode) {
   const panel = createDrivePanel({page, backend, dialog, element, button, label: labelField, showActivity, rememberRecent,
     resetButton: document.querySelector('.drive-reset'), rebootButton: document.querySelector('.drive-reboot'),
     canControlMachine: () => !busy && !viewer.open});
+  const romModels = ['1541', '1571', '1581'];
+  const romPanels = new Map();
+  let romReading = false;
+  let romSwitching = false;
+  let romSelections;
+  let activeRomMode;
+  function updateRomActivation() {
+    for (const [mode, {activate}] of romPanels) {
+      const active = mode === activeRomMode;
+      activate.toggleAttribute('data-active', active);
+      activate.firstElementChild.textContent = active ? 'Active ROM Set' : 'Use This ROM Set';
+      activate.disabled = active || romSwitching || romListLoading || !romSelections?.[mode];
+    }
+  }
+  function showRomState(result) {
+    if (result?.selections) romSelections = result.selections;
+    activeRomMode = result?.mode;
+    updateRomActivation();
+  }
+  async function refreshRom() {
+    if (romReading || romSwitching || busy || dialog.active || viewer.open || document.hidden || settingsPage.hidden) return;
+    if ($('connection').dataset.state !== 'online') {
+      romSelections = undefined;
+      showRomState();
+      return;
+    }
+    romReading = true;
+    try {
+      showRomState(await backend.request('rom-status'));
+    } catch {
+      showRomState();
+    } finally {
+      romReading = false;
+    }
+  }
+  function renderRomSelection(mode, selection, options) {
+    const {kernal, drives, save} = romPanels.get(mode);
+    function fill(select, values, current) {
+      select.replaceChildren(...values.map(value => new Option(value || 'Built-in Standard', value)));
+      if (!values.includes(current)) select.add(new Option(`${current} (unavailable)`, current));
+      select.value = current;
+      if (!values.includes(current)) select.selectedOptions[0].disabled = true;
+    }
+    fill(kernal, options.kernal, selection.kernal);
+    for (const model of romModels) fill(drives[model], options.drives[model], selection.drives[model]);
+    for (const control of [kernal, ...Object.values(drives)]) {
+      control.title = control.selectedOptions[0]?.text ?? '';
+    }
+    save.disabled = false;
+  }
+  const romListTools = $('rom-list-tools');
+  const refreshRomList = $('refresh-rom-list');
+  let romListLoading = false;
+  function readRomForm(mode) {
+    const {kernal, drives} = romPanels.get(mode);
+    return {kernal: kernal.value,
+      drives: Object.fromEntries(romModels.map(model => [model, drives[model].value]))};
+  }
+  async function loadRomSettings(preserveEdits = false) {
+    if (romListLoading) return;
+    romListLoading = true;
+    updateRomActivation();
+    refreshRomList.disabled = true;
+    const drafts = {};
+    for (const [mode, {save, status}] of romPanels) {
+      if (preserveEdits && !save.disabled) drafts[mode] = readRomForm(mode);
+      save.disabled = true;
+      status.textContent = '';
+    }
+    try {
+      const {selections, options} = await backend.request('rom-selection');
+      romSelections = selections;
+      for (const [mode, selection] of Object.entries(selections)) {
+        renderRomSelection(mode, drafts[mode] ?? selection, options);
+      }
+    } catch (error) {
+      romSelections = undefined;
+      for (const {status} of romPanels.values()) {
+        status.textContent = error.message;
+        status.dataset.error = 'true';
+      }
+    } finally {
+      romListLoading = false;
+      refreshRomList.disabled = false;
+      updateRomActivation();
+      void refreshRom();
+    }
+  }
+  romListTools.hidden = false;
+  refreshRomList.addEventListener('click', () => void loadRomSettings(true));
+  for (const section of document.querySelectorAll('.rom-settings')) {
+    const mode = section.dataset.romSet;
+    const form = section.querySelector('form');
+    const save = section.querySelector('button[type="submit"]');
+    const activate = section.querySelector('.activate-rom-set');
+    const driveRow = form.querySelector('.rom-drive-row');
+    const status = element('p', undefined, 'rom-settings-status');
+    status.setAttribute('role', 'status');
+    const kernal = element('select');
+    const drives = Object.fromEntries(romModels.map(model => [model, element('select')]));
+    save.before(labelField('KERNAL ROM', kernal));
+    for (const model of romModels) driveRow.append(labelField(model + ' ROM', drives[model]));
+    for (const select of [kernal, ...Object.values(drives)]) {
+      select.addEventListener('change', () => { select.title = select.selectedOptions[0]?.text ?? ''; });
+    }
+    form.append(status);
+    romPanels.set(mode, {kernal, drives, save, activate, status});
+    activate.addEventListener('click', () => void activateRomSet(mode));
+    section.hidden = false;
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (save.disabled || busy || romSwitching) return;
+      save.disabled = true;
+      status.textContent = '';
+      try {
+        const selection = readRomForm(mode);
+        const {selections, options} = await backend.request('rom-selection', {mode, selection});
+        romSelections = selections;
+        updateRomActivation();
+        renderRomSelection(mode, selections[mode], options);
+        status.textContent = 'ROM selection saved.';
+        status.dataset.error = 'false';
+        await refreshRom();
+      } catch (error) {
+        status.textContent = error.message;
+        status.dataset.error = 'true';
+      } finally {
+        save.disabled = false;
+      }
+    });
+  }
+  const romProgress = $('rom-activation-progress');
+  romProgress.addEventListener('cancel', event => event.preventDefault());
+  async function activateRomSet(mode) {
+    if (mode === activeRomMode || busy || dialog.active || viewer.open || romReading || romSwitching || romListLoading) return;
+    const selection = romSelections?.[mode];
+    if (!selection) return;
+    const confirmation = dialog.show({
+      title: 'Use ' + selection.name + ' ROM Set?',
+      note: 'This applies the saved ROM set and restarts the C64. Eject all virtual floppy disks before proceeding.',
+      accept: 'Activate & Reboot', acceptClass: 'rom-confirmation', destructive: true
+    });
+    const {height} = dialog.dialog.getBoundingClientRect();
+    if (!await confirmation) return;
+    romProgress.style.height = height + 'px';
+    romProgress.showModal();
+    const {status} = romPanels.get(mode);
+    status.textContent = '';
+    romSwitching = true;
+    updateRomActivation();
+    try {
+      await task(async () => {
+        showRomState(await backend.request('rom-switch', {mode, selection, confirmed: true}));
+        status.textContent = 'ROM set activated.';
+        status.dataset.error = 'false';
+      }, {
+        onError: message => {
+          status.textContent = message;
+          status.dataset.error = 'true';
+        }
+      });
+    } finally {
+      romSwitching = false;
+      updateRomActivation();
+      try {
+        await refreshRom();
+      } finally {
+        romProgress.close();
+      }
+      if (!page.hidden) void panel.refresh();
+    }
+  }
+  setInterval(refreshRom, 5000);
   drives.hidden = false;
   settings.hidden = !runtime.reuManagement && !runtime.connectionSettings;
   reuPage.hidden = !runtime.reuManagement;
@@ -1707,6 +1880,7 @@ if (liveMode) {
     showSettings();
     if (runtime.connectionSettings && savedPort === undefined) void loadConnectionSettings();
     if (runtime.reuManagement) void reuPanel.refresh();
+    void loadRomSettings();
   });
 
   async function checkConnection() {
@@ -1723,6 +1897,8 @@ if (liveMode) {
         connectionError.hidden = false;
       }
     });
+    await refreshRom();
+    if (!settingsPage.hidden) void loadRomSettings();
     if (!runtime.reuManagement) return;
     if ($('connection').dataset.state !== 'online') reuPanel.clear();
     else if (!settingsPage.hidden) void reuPanel.refresh();

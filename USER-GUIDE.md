@@ -46,6 +46,16 @@ For a DNP virtual hard drive image, choose **Disk Editor** from its context menu
 - Choose **Load and Run** for a PRG or supported D64, D71, or D81 image. For disk images, 64U Manager prefers an empty compatible drive. If the selected drive is occupied, it ejects that image and waits for successful ejection before mounting, including when remounting the same image. The disk must contain a program that can be started by the usual Commodore wildcard load.
 - Use **Launch Cartridge** for a CRT or **Play SID** for SID music. Explicit launch actions can restart the C64. Ordinary file operations and mounting alone leave the running program in place.
 
+## Configure and switch ROM sets
+
+In **Settings**, choose a C64 KERNAL and a 1541, 1571, and 1581 ROM in each of **Standard ROM Selection** and **Alternate ROM Selection**. Select **Save ROM Set** in each panel to remember its choices locally. Saving does not change the C64U or reboot it.
+
+Either set can use **Built-in Standard** as its KERNAL, or choose a KERNAL file exposed by the connected C64U, including an installed color variant. Select standard or alternate drive ROMs independently for each model. Each drive selection applies to both virtual floppy drives. The firmware shares one drive ROM file list across models, so choose custom drive ROMs only for their intended model. The app checks file size and excludes filenames that explicitly identify a different model.
+
+Custom ROMs must first be loaded through the native C64U menu to register them in internal Flash. After registering a ROM, select **Refresh ROM List** to update both panels. The dropdowns list the built-in choices and compatible ROMs exposed by the firmware from its internal Flash ROMs directory.
+
+The green **Active ROM Set** indicator in Settings identifies the verified set. Choose **Use This ROM Set** on the inactive panel. Both panels offer this action when neither saved set matches the verified state. Activation applies that panel's saved values. Eject all mounted virtual floppy disks and let any pending writes finish, then confirm **Activate & Reboot**. 64U Manager automatically restarts the C64 and keeps the progress dialog visible during verification. The app checks the visible KERNAL bytes, the configured ROM selections, and the ROM names reported by enabled drives. Stock REST cannot detect a temporary drive ROM loaded outside 64U Manager. Switching applies for the current C64U session and does not save to Flash.
+
 ## Reset or reboot the C64
 
 Choose **Reset C64** in the sidebar and confirm to reset the running C64 while keeping the cartridge configuration and mounted disks. Choose **Reboot C64** for a full machine reboot. The confirmation offers **Eject Virtual Floppy Disks & Reboot C64**, **Reboot Only**, and **Cancel**. The eject option safely removes images from both virtual floppy drives before rebooting and stops if ejection fails. Reboot clears a temporarily launched CRT and restores the configured cartridge, if any. 64U Manager refreshes drive status afterward and leaves the PC service running.
@@ -62,11 +72,11 @@ To work with files, select **Virtual Hard Drive** in the File Manager’s storag
 
 ## Settings
 
-The Settings page contains separate Connection Settings and REU Settings panels. The connection status indicator remains in the sidebar.
+Connection Settings and REU Settings appear above the Standard and Alternate ROM panels. The connection status indicator remains in the sidebar.
 
 ### REU Settings
 
-Open **Settings** and use **REU Settings** to check the current state and configured memory size. 64U Manager reads these values from the C64U and leaves them as configured at startup. Use the switch to turn the REU on or off and **Memory Size** to choose a size advertised by the device. **Refresh** rereads both settings. Use the native C64U menu to load or save an REU image or manage GeoRAM mode.
+Open **Settings** and use **REU Settings** to check the current state and configured memory size. 64U Manager reads these values from the C64U and leaves them as configured at startup. Select the **ON/OFF** status control to turn the REU on or off and **Memory Size** to choose a size advertised by the device. **Refresh** rereads both settings. Use the native C64U menu to load or save an REU image or manage GeoRAM mode.
 
 ### Connection Settings
 

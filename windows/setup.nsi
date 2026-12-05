@@ -9,10 +9,10 @@ ShowInstDetails show
 ShowUninstDetails show
 !include "x64.nsh"
 
-VIProductVersion "1.0.2.0"
+VIProductVersion "1.0.3.0"
 VIAddVersionKey "ProductName" "64U Manager"
 VIAddVersionKey "FileDescription" "64U Manager Setup"
-VIAddVersionKey "FileVersion" "1.0.2"
+VIAddVersionKey "FileVersion" "1.0.3"
 VIAddVersionKey "LegalCopyright" "Project-owned code dedicated under CC0 1.0 Universal"
 
 Page directory
@@ -48,7 +48,7 @@ Section "Install"
   ClearErrors
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "DisplayName" "64U Manager"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "DisplayVersion" "1.0.2"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "DisplayVersion" "1.0.3"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "NoModify" 1

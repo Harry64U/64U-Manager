@@ -20,7 +20,7 @@ def main():
     options = parser.parse_args()
     output = options.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    installer = output / '64U-Manager-V1.0.2-Windows-x64-Setup.exe'
+    installer = output / '64U-Manager-V1.0.3-Windows-x64-Setup.exe'
     checksum = output / (installer.name + '.sha256')
     if installer.exists() or checksum.exists():
         parser.error('Choose an output directory without an existing Setup.exe or checksum.')

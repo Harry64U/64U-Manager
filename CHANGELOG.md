@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Added independently saved Standard and Alternate ROM sets for the KERNAL and virtual 1541, 1571, and 1581 drives. Refresh the list after registering custom ROMs through the native C64U menu.
+- Added confirmed ROM activation with automatic reboot, active-set verification, mounted-disk protection, and rollback reporting. The activation paths keep settings session-only.
+- Redesigned Settings with separate Connection, REU, and ROM groups, a clickable REU ON/OFF status control, and consistent controls and typography.
+
 ## 1.0.2
 
 - Extended the disk directory viewer into a Disk Image Editor for standard D64, D71, and D81 images, with direct image-to-image copying and verified writes. DNP support adds subfolder navigation and creation, allocation-map free-block reporting, and file transfers between DNP and floppy images.
