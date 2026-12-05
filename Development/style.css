@@ -994,6 +994,7 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
   inset: -10px 0 auto;
   translate: 1px 3px;
 }
+.reu-notification-area[data-refreshing] .operation-activity { translate: 1px 11px; }
 #reu-page .drive-status:not(:empty) ~ .reu-notification-area { position: relative; }
 #reu-page .drive-status:not(:empty) ~ .reu-notification-area .operation-activity {
   inset-block: auto calc(100% - 10px);
