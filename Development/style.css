@@ -1003,8 +1003,13 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
   text-align: center;
 }
 
-.sidebar-brand { display: grid; justify-items: center; gap: 6px; }
-.app-version { margin: 0; color: var(--muted); font-size: .75rem; }
+/* Keep the navigation at its existing offset below the logo. */
+.sidebar-brand {
+  display: grid;
+  justify-items: center;
+  font-size: .75rem;
+  padding-block-end: calc(1lh + 6px);
+}
 
 main:has(#about-page:not([hidden])) { display: grid; }
 #about-page { display: grid; grid-template-rows: auto 1fr; }
