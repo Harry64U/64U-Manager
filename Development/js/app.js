@@ -1819,8 +1819,6 @@ if (liveMode) {
     try {
       await task(async () => {
         showRomState(await backend.request('rom-switch', {mode, selection, confirmed: true}));
-        status.textContent = 'ROM set activated.';
-        status.dataset.error = 'false';
       }, {
         onError: message => {
           status.textContent = message;
