@@ -36,7 +36,7 @@
 ## System requirements
 
 - Linux with Python 3.10 or later and a desktop browser. The application has been qualified on Linux with Firefox.
-- A Commodore 64 Ultimate reachable from the PC, with its native FTP and REST services available. Device features were qualified with stock firmware 1.2.1.
+- A Commodore 64 Ultimate reachable from the PC. On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote Control Service** and **FTP File Service** to **Enabled**. Web Remote Control Service provides the REST API used by 64U Manager. Device features were qualified with stock firmware 1.2.1.
 - An available local port. The default is 8765. Installation requires no root access or additional Python packages.
 
 ## Public domain dedication

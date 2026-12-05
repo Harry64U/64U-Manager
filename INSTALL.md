@@ -18,9 +18,18 @@ The launcher starts the server in the background and opens your default browser.
 
 Stop the older 64U Manager Python server before launching a newly extracted version. Closing the browser leaves that server running, and the launcher reuses a running instance on the configured port. If the new application is in a different folder, run the install command from that folder to update the desktop entry.
 
+## C64U network services
+
+On the C64U, open **Menu → Network Services & Timezone** and set both options to **Enabled**.
+
+- **Web Remote Control Service**
+- **FTP File Service**
+
+Web Remote Control Service provides the REST API used by 64U Manager. FTP File Service provides access to files on the C64U.
+
 ## First connection
 
-1. Make sure the C64U is powered on, reachable from the PC, and has its native FTP and REST services available.
+1. Make sure the C64U is powered on, reachable from the PC, and configured as described under [C64U network services](#c64u-network-services).
 2. In 64U Manager, open **Settings**. In **Connection Settings**, enter the C64U’s IPv4 address.
 3. Leave **Local Server Port** at **8765** unless another application is using it. Choose **Connect**.
 4. Once the indicator reads **C64U Connected**, open **File Manager** and choose a storage volume.

@@ -56,6 +56,8 @@ Open **Settings** and use **REU Settings** to check the current state and config
 
 ### Connection Settings
 
+On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote Control Service** and **FTP File Service** to **Enabled**. Web Remote Control Service provides the REST API used by 64U Manager. See [C64U network services](INSTALL.md#c64u-network-services) for setup.
+
 Open **Settings** and use **Connection Settings** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 8765. 64U Manager stores both values in `$XDG_CONFIG_HOME/c64ue/connection.json`, normally `~/.config/c64ue/connection.json`. The server binds to localhost.
 
 ## About

@@ -4,7 +4,7 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 
 ## Storage and file types
 
-- 64U Manager uses the device’s anonymous FTP and native REST services. Factory Flash is read-only in 64U Manager. Available storage volumes depend on what the device exposes.
+- 64U Manager uses anonymous FTP through **FTP File Service** and the native REST API through **Web Remote Control Service**. See [C64U network services](INSTALL.md#c64u-network-services) for setup. Factory Flash is read-only in 64U Manager. Available storage volumes depend on what the device exposes.
 - FTP modification times follow the device clock. Missing or invalid times appear blank.
 - Stock REST and FTP do not expose reliable total, used, or free space for the storage volumes and directory-backed SoftIEC mappings checked. The File Manager can display individual file sizes. Floppy block counts describe allocation inside an image.
 - Inside a DNP, stock FTP reports individual file sizes in allocated blocks. Commodore filename stems are limited to 16 characters. Native writes use PRG, SEQ, or USR files. A transfer of another file type into a DNP stores the original bytes as USR when the complete filename fits. Its displayed name can change case, and the native `.usr` suffix remains when copied out.
