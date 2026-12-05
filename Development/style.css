@@ -829,6 +829,7 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
 }
 .settings-panel-heading { padding-inline: 5%; }
 #settings-page {
+  --settings-field-gap: 16px;
   --settings-heading-size: .98rem;
   --settings-heading-weight: 700;
   --settings-caption-size: .875rem;
@@ -857,7 +858,7 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
 .settings-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--settings-field-gap);
   width: 90%;
   align-self: center;
   margin-block: auto;
@@ -888,6 +889,9 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
   font-size: var(--settings-heading-size);
   font-weight: var(--settings-heading-weight);
   line-height: 1.05;
+}
+#reu-page .reu-status-field > .state-switch,
+#settings-page .rom-settings .activate-rom-set:is(:enabled, [data-active]) {
   background-image: linear-gradient(to bottom, #ffffff26, #ffffff00 55%, #00000024);
 }
 #reu-page .reu-status-field > .state-switch::after { content: none; }
@@ -920,25 +924,31 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
   color: var(--ink);
   text-align: center;
 }
-#settings-page #rom-list-tools #refresh-rom-list { inline-size: auto; justify-self: end; white-space: nowrap; }
+#settings-page #rom-list-tools #refresh-rom-list {
+  inline-size: auto;
+  justify-self: end;
+  margin-inline-end: -5px;
+  white-space: nowrap;
+}
 @media (max-width: 880px) {
   #rom-list-tools { grid-template-columns: 1fr auto; }
   #rom-list-tools p { grid-area: 2 / 1 / 3 / -1; }
 }
-#settings-page .rom-settings .activate-rom-set:enabled { color: #D66A32; }
-#settings-page .rom-settings .activate-rom-set:hover:enabled { --ui-border-color: #D66A32; }
 #settings-page .rom-settings .activate-rom-set {
-  --settings-heading-button-width: auto;
+  --settings-heading-button-width: calc((100% - var(--settings-field-gap)) / 2);
   display: grid;
   place-items: center;
   white-space: nowrap;
 }
-.activate-rom-set > span,
-.activate-rom-set::after { grid-area: 1 / 1; }
-.activate-rom-set::after { content: 'Use This ROM Set'; visibility: hidden; }
-#settings-page .rom-settings .activate-rom-set[data-active] {
-  color: #50b84b;
+#settings-page .rom-settings .activate-rom-set:enabled {
+  color: #fff;
+  background-color: #535963;
   --ui-border-color: var(--control-line);
+}
+#settings-page .rom-settings .activate-rom-set[data-active] {
+  color: #fff;
+  background-color: #007a37;
+  --ui-border-color: var(--c64-green);
 }
 .rom-settings-form { display: grid; gap: 10px; }
 .rom-settings-form .settings-fields { justify-self: center; }
