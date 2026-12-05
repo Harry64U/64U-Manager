@@ -22,7 +22,7 @@ Setup registers **64U Manager** as an automatic Windows service with recovery. O
 
 ## Upgrade from V1.0.2
 
-Run the V1.0.3 installer for your platform over the existing installation. The service retains the saved C64U address and local port. Keep the same browser profile and address to retain Favorites, Recent Files, and the last folder. The first upgrade preserves the old settings and makes Standard and Alternate ROM selections available in Settings.
+Run the V1.0.3 installer for your platform over the existing installation. The service retains the saved C64U address and local port. Keep the same browser profile and address to retain Favorites, Recent Files, and the last folder. The first upgrade preserves the old settings and makes ROM Set 1 and ROM Set 2 available in Settings.
 
 ## Verify a download
 

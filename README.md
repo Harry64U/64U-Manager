@@ -4,7 +4,7 @@
 
 ## Features
 
-- **Standard and Alternate ROM sets** in Settings. Save a KERNAL and separate 1541, 1571, and 1581 choices for both virtual drives. Use the built-in KERNAL or a compatible ROM registered through the native C64U menu, then choose **Refresh ROM List**. **Use This ROM Set** applies the saved choices and automatically reboots the C64 after confirmation. A green indicator identifies the verified active set. ROM changes are session-only.
+- **ROM Set 1 and ROM Set 2** in Settings. Save a KERNAL and separate 1541, 1571, and 1581 choices for both virtual drives. Use the built-in KERNAL or a compatible ROM registered through the native C64U menu, then choose **Refresh ROM List**. **Use This ROM Set** applies the saved choices and automatically reboots the C64 after confirmation. A green indicator identifies the verified active set. ROM changes are session-only.
 - **Integrated Disk Editor** for D64, D71, D81, and DNP. Select multiple files and copy them directly between images. Rename, delete, upload, and download files, resolve duplicate filenames, and see remaining free blocks. Browse and create DNP subdirectories. Mounted images are protected and writes are verified before commit.
 - **Integrated PDF viewer on Linux and Windows** for reading game manuals, instruction booklets, maps, and reference documents directly in File Manager. Open a PDF with **View** to read it in the app.
 - **File Manager** for SD, USB, Temp, and Virtual Hard Drive storage, with file transfers, search, sorting, text editing, and file properties. Download individual files or create a ZIP from one or more folders. Cancel a download while it is being prepared.
@@ -34,7 +34,7 @@
 
 ### Settings — connection and REU controls
 
-![Settings page showing Connection, REU, and Standard and Alternate ROM panels](screenshots/settings.png)
+![Settings page showing Connection, REU, and ROM Set 1 and ROM Set 2 panels](screenshots/settings.png)
 
 ### About — version and public domain dedication
 

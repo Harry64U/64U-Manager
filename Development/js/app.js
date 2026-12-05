@@ -1804,7 +1804,7 @@ if (liveMode) {
     const selection = romSelections?.[mode];
     if (!selection) return;
     const confirmation = dialog.show({
-      title: 'Use ' + selection.name + ' ROM Set?',
+      title: 'Use ' + selection.name + '?',
       note: 'This applies the saved ROM set and restarts the C64. Eject all virtual floppy disks before proceeding.',
       accept: 'Activate & Reboot', acceptClass: 'rom-confirmation', destructive: true
     });

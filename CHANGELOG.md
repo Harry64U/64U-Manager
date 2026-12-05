@@ -2,7 +2,7 @@
 
 ## 1.0.3
 
-- Added independently saved Standard and Alternate ROM sets for the KERNAL and virtual 1541, 1571, and 1581 drives. Refresh the list after registering custom ROMs through the native C64U menu.
+- Added independently configurable ROM Set 1 and ROM Set 2 for the KERNAL and virtual 1541, 1571, and 1581 drives. Refresh the list after registering custom ROMs through the native C64U menu.
 - Added confirmed ROM activation with automatic reboot, active-set verification, mounted-disk protection, and rollback reporting. The activation paths keep settings session-only.
 - Redesigned Settings with separate Connection, REU, and ROM groups, a clickable REU ON/OFF status control, and consistent controls and typography.
 

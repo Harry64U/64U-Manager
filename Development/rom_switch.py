@@ -22,8 +22,8 @@ def drive_field(model):
     return f'ROM for {model} mode'
 
 
-DEFAULT_ALTERNATE = {'name': 'Alternate', 'kernal': JIFFY_KERNAL, 'drives': JIFFYDOS, 'kernalHash': JIFFY_HASH}
-DEFAULT_STANDARD = {'name': 'Standard', 'kernal': '', 'drives': STANDARD, 'kernalHash': STANDARD_HASH}
+DEFAULT_ALTERNATE = {'name': 'ROM Set 2', 'kernal': JIFFY_KERNAL, 'drives': JIFFYDOS, 'kernalHash': JIFFY_HASH}
+DEFAULT_STANDARD = {'name': 'ROM Set 1', 'kernal': '', 'drives': STANDARD, 'kernalHash': STANDARD_HASH}
 ROM_SETS = {'standard': DEFAULT_STANDARD, 'alternate': DEFAULT_ALTERNATE}
 
 
@@ -102,7 +102,7 @@ def available_roms(request, storage):
 
 def save_selection(path, storage, mode, value, available):
     if mode not in ROM_SETS:
-        raise StorageError('Choose Standard or Alternate ROM Selection.')
+        raise StorageError('Choose ROM Set 1 or ROM Set 2.')
     selection = selection_fields(value, mode)
     if (selection['kernal'] not in available['kernal']
             or any(name not in available['drives'][model] for model, name in selection['drives'].items())):

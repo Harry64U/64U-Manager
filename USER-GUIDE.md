@@ -48,7 +48,7 @@ For a DNP virtual hard drive image, choose **Disk Editor** from its context menu
 
 ## Configure and switch ROM sets
 
-In **Settings**, choose a C64 KERNAL and a 1541, 1571, and 1581 ROM in each of **Standard ROM Selection** and **Alternate ROM Selection**. Select **Save ROM Set** in each panel to remember its choices locally. Saving does not change the C64U or reboot it.
+In **Settings**, choose a C64 KERNAL and a 1541, 1571, and 1581 ROM in each of **ROM Set 1** and **ROM Set 2**. Select **Save ROM Set** in each panel to remember its choices locally. Saving does not change the C64U or reboot it.
 
 Either set can use **Built-in Standard** as its KERNAL, or choose a KERNAL file exposed by the connected C64U, including an installed color variant. Select standard or alternate drive ROMs independently for each model. Each drive selection applies to both virtual floppy drives. The firmware shares one drive ROM file list across models, so choose custom drive ROMs only for their intended model. The app checks file size and excludes filenames that explicitly identify a different model.
 
@@ -72,7 +72,7 @@ To work with files, select **Virtual Hard Drive** in the File Manager’s storag
 
 ## Settings
 
-Connection Settings and REU Settings appear above the Standard and Alternate ROM panels. The connection status indicator remains in the sidebar.
+Connection Settings and REU Settings appear above the ROM Set 1 and ROM Set 2 panels. The connection status indicator remains in the sidebar.
 
 ### REU Settings
 

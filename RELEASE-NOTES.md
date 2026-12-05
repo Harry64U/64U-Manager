@@ -1,6 +1,6 @@
 # 64U Manager V1.0.3
 
-## Standard and Alternate ROM sets
+## ROM Set 1 and ROM Set 2
 
 Save two independent ROM sets in **Settings**. Each set includes a KERNAL and separate 1541, 1571, and 1581 selections that apply to both virtual floppy drives. Choose **Built-in Standard** for the built-in KERNAL, or choose a compatible ROM registered on your C64U. Custom ROMs, including JiffyDOS and KERNAL color variants, must already be available through the native C64U menu. Use **Refresh ROM List** after registering a ROM.
 
