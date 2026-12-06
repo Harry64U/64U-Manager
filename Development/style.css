@@ -60,8 +60,8 @@ button:disabled { cursor: default; }
 .sidebar nav [aria-current] { --ui-border-color: var(--page-accent, var(--heading-color)); font-weight: 700; }
 .sidebar nav button:not([aria-current]):hover:enabled { --ui-border-color: var(--control-line); }
 .sidebar-footer { margin-top: auto; }
-.drive-reset, .reset-confirmation, .rom-confirmation { --machine-action-color: #D66A32; }
-.drive-reboot, .reboot-confirmation,
+.drive-reset, .reset-confirmation, .reboot-confirmation, .rom-confirmation { --machine-action-color: #D66A32; }
+.drive-reboot,
 #operation .dialog-actions:has([value="skip"]) { --machine-action-color: #BD0204; }
 .sidebar-footer :is(.drive-reset, .drive-reboot) {
   justify-content: center;
@@ -372,13 +372,14 @@ body:has(#files-page:not([hidden])) #dialog-fields input { background: #000; }
 #operation .dialog-actions:has([value="skip"]) button:hover:not(:disabled) {
   --ui-border-color: currentColor;
 }
-#operation .dialog-actions:has(.rom-confirmation) button {
+#operation .dialog-actions:has(:is(.rom-confirmation, .reset-confirmation, .reboot-confirmation)) button {
   --ui-border-color: #fff;
   border-radius: 9999px;
   color: var(--heading-color);
 }
-#operation .dialog-actions:has(.rom-confirmation) .rom-confirmation { color: var(--machine-action-color); }
-#operation .dialog-actions:has(.rom-confirmation) button:hover {
+#operation .dialog-actions:has(:is(.rom-confirmation, .reset-confirmation, .reboot-confirmation))
+  :is(.rom-confirmation, .reset-confirmation, .reboot-confirmation) { color: var(--machine-action-color); }
+#operation .dialog-actions:has(:is(.rom-confirmation, .reset-confirmation, .reboot-confirmation)) button:hover {
   --ui-border-color: currentColor;
 }
 .dialog-actions:has([value="skip"]) [value="skip"] { grid-area: 1 / 1 / 2 / 4; }
@@ -399,13 +400,8 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
 #operation:has(.reboot-eject) { width: min(480px, calc(100% - 30px)); }
 .dialog-actions:has(.reboot-eject) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dialog-actions .reboot-eject { grid-column: 1 / -1; white-space: normal; }
-.dialog-actions:has(.reboot-eject) [value="cancel"] { color: #E5A04B; }
-#operation :is(.reset-confirmation, .reboot-confirmation) {
-  color: var(--machine-action-color);
-  background: #000;
-  --ui-border-color: var(--control-line);
-}
-#operation :is(.reset-confirmation, .reboot-confirmation):hover { --ui-border-color: var(--machine-action-color); }
+#operation .dialog-actions:has(:is(.reset-confirmation, .reboot-confirmation)) [value="cancel"] { color: #50B84B; }
+#operation :is(.reset-confirmation, .reboot-confirmation) { background: #000; }
 #operation :is(.reset-confirmation, .reboot-confirmation):focus-visible { outline-color: var(--machine-action-color); }
 #viewer {
   width: min(1050px, calc(100% - 24px));
