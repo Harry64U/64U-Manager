@@ -25,8 +25,21 @@
       <rect x="6" y="3.5" width="12" height="17" rx="2"/>
       <path d="M3 7h3m-3 5h3m-3 5h3m12-10h3m-3 5h3m-3 5h3M10 3.5a2 2 0 0 0 4 0"/>
     </symbol>
+    <symbol id="nav-icon-joystick" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="3"/>
+      <path d="M12 9v6m-4 0h8l4 3v3H4v-3z"/>
+    </symbol>
     <symbol id="nav-icon-about" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
+    </symbol>
+    <symbol id="nav-icon-printer" viewBox="0 0 24 24">
+      <path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <path d="M6 14h12v7H6zM17 11h2"/>
+    </symbol>
+    <symbol id="nav-icon-web-server" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <ellipse cx="12" cy="12" rx="4" ry="9"/>
+      <path d="M3 12h18"/>
     </symbol>
   </svg>
   <aside class="sidebar">
@@ -37,7 +50,9 @@
       <button data-page="files" aria-current="page"><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-files"/></svg></span>File Manager</button>
       <button data-page="drives" hidden><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-drives"/></svg></span>Drives</button>
       <button data-page="settings" hidden><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-settings"/></svg></span>Settings</button>
+      <button data-page="printer" hidden><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-printer"/></svg></span>Printer Manager</button>
       <button data-page="about"><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-about"/></svg></span>About</button>
+      <button type="button" id="native-http" disabled><span aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-web-server"/></svg></span>C64U Web Server</button>
     </nav>
     <div class="sidebar-footer">
       <button type="button" class="drive-reset" hidden>Reset C64</button>
@@ -53,15 +68,15 @@
       </header>
       <section class="browser" aria-label="File listing" id="browser">
         <div class="file-toolbar" role="group" aria-label="File Manager controls">
-          <select id="volumes" aria-label="Storage Volume" disabled></select>
-          <button id="parent" title="Go to parent folder"><span aria-hidden="true">↰</span> Up</button>
-          <button data-action="mkdir"><span aria-hidden="true">＋</span> New Folder</button>
-          <button id="actions-toggle" aria-haspopup="menu" aria-controls="actions" aria-expanded="false" disabled>Actions <span aria-hidden="true">▾</span></button>
-          <button id="favorites" type="button" aria-haspopup="menu" aria-controls="favorites-menu" aria-expanded="false" popovertarget="favorites-menu" disabled>Favorites <span aria-hidden="true">▾</span></button>
-          <button id="recent-files" type="button" aria-haspopup="menu" aria-controls="recent-files-menu" aria-expanded="false" popovertarget="recent-files-menu" disabled>Recent Files <span aria-hidden="true">▾</span></button>
+          <div class="ui-select"><select class="ui-toolbar-control" id="volumes" aria-label="Storage Volume" disabled></select></div>
+          <button class="ui-toolbar-control ui-toolbar-button" id="parent" title="Go to parent folder"><span aria-hidden="true">↰</span><span>Up</span></button>
+          <button class="ui-toolbar-control ui-toolbar-button" data-action="mkdir"><span aria-hidden="true">+</span><span>New Folder</span></button>
+          <button class="ui-toolbar-control ui-toolbar-button" id="actions-toggle" aria-haspopup="menu" aria-controls="actions" aria-expanded="false" disabled><span>Actions</span><span class="ui-dropdown-arrow" aria-hidden="true"></span></button>
+          <button class="ui-toolbar-control ui-toolbar-button" id="favorites" type="button" aria-haspopup="menu" aria-controls="favorites-menu" aria-expanded="false" popovertarget="favorites-menu" disabled><span>Favorites</span><span class="ui-dropdown-arrow" aria-hidden="true"></span></button>
+          <button class="ui-toolbar-control ui-toolbar-button" id="recent-files" type="button" aria-haspopup="menu" aria-controls="recent-files-menu" aria-expanded="false" popovertarget="recent-files-menu" disabled><span>Recent Files</span><span class="ui-dropdown-arrow" aria-hidden="true"></span></button>
           <div class="toolbar-end">
-            <button id="refresh"><span aria-hidden="true">⟳</span> Refresh</button>
-            <button type="button" id="upload"><span aria-hidden="true">＋</span> Upload Files</button>
+            <button class="ui-toolbar-control ui-toolbar-button" id="refresh"><span aria-hidden="true">⟳</span><span>Refresh</span></button>
+            <button class="ui-toolbar-control ui-toolbar-button" type="button" id="upload"><span aria-hidden="true">+</span><span>Upload Files</span></button>
           </div>
           <input type="file" id="upload-input" multiple hidden>
         </div>
@@ -72,6 +87,10 @@
           <nav id="path" class="path" aria-label="Current path"></nav>
         </div>
         <div class="feedback">
+          <div id="filename-search-progress" hidden>
+            <span role="status"></span>
+            <button type="button">Cancel Search</button>
+          </div>
           <p id="status" role="status"></p><p id="error" role="alert" hidden></p>
         </div>
         <div class="table-frame" tabindex="0" role="region" aria-label="Directory entries">
@@ -81,6 +100,7 @@
               <th scope="col"><button data-sort="type">Type <span aria-hidden="true"></span></button></th>
               <th class="modified-cell" scope="col"><button data-sort="modified">Date Modified <span aria-hidden="true"></span></button></th>
               <th class="size-cell" scope="col"><button data-sort="size">Size <span aria-hidden="true"></span></button></th>
+              <th id="filename-search-path" scope="col" hidden>Path</th>
             </tr></thead>
             <tbody id="entries"></tbody>
           </table>
@@ -114,12 +134,12 @@
         <h1 id="settings-title">Settings</h1>
       </header>
       <div class="settings-panels">
-        <section id="connection-settings-panel" class="drive-card" aria-labelledby="connection-settings-title" hidden>
+        <section id="connection-settings-panel" class="drive-card ui-settings-panel" aria-labelledby="connection-settings-title" hidden>
           <header class="settings-panel-heading">
             <h2 id="connection-settings-title">Connection</h2>
             <button id="connection-connect" type="submit" form="connection-settings-form" disabled>Connect</button>
           </header>
-          <form id="connection-settings-form">
+          <form id="connection-settings-form" class="ui-settings-notice-body">
             <div class="settings-fields">
               <label><span>C64U IP Address</span>
                 <input name="address" placeholder="C64U IPv4 address" required autocomplete="off" spellcheck="false">
@@ -132,12 +152,12 @@
             <p class="settings-help">Enter your C64U IP address and local server port, then select Connect.</p>
           </form>
         </section>
-        <section id="reu-page" class="drive-card" aria-labelledby="reu-title" hidden>
+        <section id="reu-page" class="drive-card ui-settings-panel" aria-labelledby="reu-title" hidden>
           <header class="settings-panel-heading">
             <h2 id="reu-title">RAM Expansion Unit (REU)</h2>
             <button class="drive-refresh">Refresh</button>
           </header>
-          <div class="drive-panel">
+          <div class="drive-panel ui-settings-notice-body">
             <p class="drive-status" role="status"></p>
             <article class="drive-card" hidden>
               <div class="settings-fields">
@@ -156,18 +176,18 @@
             </div>
           </div>
         </section>
-        <header id="rom-list-tools" class="section-title" aria-labelledby="rom-settings-title" hidden>
+        <header id="rom-list-tools" class="section-title settings-section-title" aria-labelledby="rom-settings-title" hidden>
           <div class="rom-settings-title-group">
             <span class="section-icon" aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-rom"/></svg></span>
-            <h2 id="rom-settings-title">ROM Settings</h2>
+            <h2 id="rom-settings-title">ROM Selection</h2>
           </div>
           <p>Load Custom ROMs via the menu on the C64U to register them.</p>
           <button type="button" id="refresh-rom-list">Refresh ROM List</button>
         </header>
-        <section class="drive-card rom-settings" aria-labelledby="standard-rom-title" data-rom-set="standard" hidden>
+        <section class="drive-card ui-settings-panel rom-settings" aria-labelledby="standard-rom-title" data-rom-set="standard" hidden>
           <header class="settings-panel-heading">
             <h2 id="standard-rom-title">ROM Set 1</h2>
-            <button type="button" class="activate-rom-set" disabled><span>Use This ROM Set</span></button>
+            <button type="button" class="activate-rom-set ui-glossy-button" disabled><span>Use This ROM Set</span></button>
           </header>
           <form id="standard-rom-form" class="rom-settings-form">
             <div class="settings-fields rom-kernal-row">
@@ -176,10 +196,10 @@
             <div class="settings-fields rom-drive-row"></div>
           </form>
         </section>
-        <section class="drive-card rom-settings" aria-labelledby="alternate-rom-title" data-rom-set="alternate" hidden>
+        <section class="drive-card ui-settings-panel rom-settings" aria-labelledby="alternate-rom-title" data-rom-set="alternate" hidden>
           <header class="settings-panel-heading">
             <h2 id="alternate-rom-title">ROM Set 2</h2>
-            <button type="button" class="activate-rom-set" disabled><span>Use This ROM Set</span></button>
+            <button type="button" class="activate-rom-set ui-glossy-button" disabled><span>Use This ROM Set</span></button>
           </header>
           <form id="alternate-rom-form" class="rom-settings-form">
             <div class="settings-fields rom-kernal-row">
@@ -187,6 +207,83 @@
             </div>
             <div class="settings-fields rom-drive-row"></div>
           </form>
+        </section>
+        <header class="section-title settings-section-title" id="joystick-settings-heading">
+          <span class="section-icon" aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-joystick"/></svg></span>
+          <h2>Joystick Settings</h2>
+          <button type="button" class="joystick-refresh" disabled>Refresh</button>
+        </header>
+        <section id="joystick-panel" class="drive-card ui-settings-panel" aria-labelledby="joystick-title" hidden>
+          <header class="settings-panel-heading">
+            <h2 id="joystick-title">Joystick Input</h2>
+          </header>
+          <div class="joystick-controls">
+            <div class="joystick-modes" role="group" aria-labelledby="joystick-title">
+              <button type="button" class="ui-glossy-button" value="Normal" aria-pressed="false" disabled>Normal</button>
+              <button type="button" class="ui-glossy-button" value="Swapped" aria-pressed="false" disabled>Swap Joysticks</button>
+              <button type="button" class="ui-glossy-button" value="WASD Port 1" aria-pressed="false" disabled>WASD Port 1</button>
+              <button type="button" class="ui-glossy-button" value="WASD Port 2" aria-pressed="false" disabled>WASD Port 2</button>
+            </div>
+            <p class="joystick-error" role="alert" hidden></p>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="printer-page" aria-labelledby="printer-title" hidden>
+      <header class="section-title">
+        <span class="section-icon" aria-hidden="true"><svg class="navigation-icon"><use href="#nav-icon-printer"/></svg></span>
+        <h1 id="printer-title">Printer Manager</h1>
+      </header>
+      <div class="settings-panels printer-panels">
+        <section class="drive-card" aria-labelledby="printer-settings-title">
+          <header class="settings-panel-heading">
+            <h2 id="printer-settings-title">Printer Settings</h2>
+            <button type="button" id="printer-refresh-settings" disabled>Refresh</button>
+          </header>
+          <div class="printer-fields">
+            <div class="printer-fields-grid" id="printer-settings-fields"></div>
+            <div class="printer-output">
+              <div>
+                <div class="ui-labeled-field printer-output-field">
+                  <span id="printer-directory-label">Output Directory:  </span>
+                  <output id="printer-directory" aria-labelledby="printer-directory-label"></output>
+                </div>
+                <button type="button" id="printer-browse" disabled>Browse</button>
+              </div>
+              <form id="printer-prefix-form">
+                <div class="ui-labeled-field printer-output-field ui-input-frame">
+                  <label for="printer-prefix">Filename Prefix:    </label>
+                  <input id="printer-prefix" required maxlength="31" disabled>
+                </div>
+                <button type="submit" disabled>Save</button>
+              </form>
+            </div>
+          </div>
+        </section>
+        <p id="printer-error" role="alert" hidden></p>
+        <section class="drive-card" aria-labelledby="print-jobs-title">
+          <header class="settings-panel-heading">
+            <h2 id="print-jobs-title">Print Jobs</h2>
+            <button type="button" id="printer-refresh-jobs" disabled>Refresh</button>
+          </header>
+          <div class="printer-jobs">
+            <div class="printer-job-actions">
+              <button type="button" id="printer-preview" disabled>Preview</button>
+              <button type="button" id="printer-download" disabled>Download</button>
+              <button type="button" id="printer-pdf" disabled>Save as PDF</button>
+              <button type="button" id="printer-delete" disabled>Delete</button>
+            </div>
+            <p id="printer-jobs-note" role="status"></p>
+            <div class="table-frame ui-scroll-list printer-job-list" tabindex="0" role="region" aria-label="Generated printer files">
+              <table>
+                <thead><tr>
+                  <th scope="col">Filename</th>
+                  <th scope="col" class="size-cell">Size</th>
+                </tr></thead>
+                <tbody id="printer-jobs-list"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </div>
     </section>
@@ -198,7 +295,7 @@
       <div class="about-content">
         <div class="about-product">
           <h2>64U Manager</h2>
-          <p class="about-version">Version 1.0.3</p>
+          <p class="about-version">Version 1.0.4</p>
           <p>Management application for the Commodore 64 Ultimate.</p>
         </div>
         <h3>Public Domain Software</h3>
@@ -213,7 +310,7 @@
     <form method="dialog">
       <h2 id="dialog-title"></h2>
       <p id="dialog-note"></p>
-      <div id="dialog-fields"></div>
+      <div id="dialog-fields" class="ui-dialog-fields"></div>
       <p id="dialog-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button value="cancel" type="submit" formnovalidate>Cancel</button>
@@ -228,7 +325,7 @@
     <header class="viewer-header">
       <h2 id="viewer-title"></h2>
       <a id="viewer-download" hidden>Download</a>
-      <form method="dialog"><button autofocus>Close</button></form>
+      <form method="dialog"><button class="ui-action-button" autofocus>Close</button></form>
     </header>
     <div id="viewer-content"></div>
   </dialog>

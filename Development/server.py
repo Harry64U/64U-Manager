@@ -27,6 +27,9 @@ from disk_boot import IEC_ADDRESSES, boot_program
 from disk_images import DIRECTORY_FORMATS, GEOMETRIES, MOUNT_FORMATS, geometry, image_format, read_directory
 from lifecycle import instance_lock, instance_record, publish_backend
 from live_fs import DownloadCancelled, DownloadFTP, VIRTUAL_DRIVE, Storage, StorageError, connect, segment
+from printer import (FIELDS as PRINTER_FIELDS, change_setting as change_printer_setting,
+                     list_jobs as printer_jobs, read_setting as read_printer_setting,
+                     set_output as set_printer_output)
 from rom_switch import (available_roms, load_selections, public_selections, rom_status, save_selection, switch_roms)
 from settings import config_path, device_address, read_settings, save_settings, server_port, service_state
 
@@ -46,6 +49,11 @@ BLANK_DISK_BLOCKS = {'d64': 664, 'd71': 1328, 'd81': 3160}
 DRIVE_COMMANDS = {'drive-status', 'drive-change', 'drive-mount', 'drive-create-dnp'}
 DRIVE_SLOTS = range(8, 16)
 REU_COMMANDS = {'reu-status', 'reu-change'}
+PRINTER_COMMANDS = {'printer-status', 'printer-change', 'printer-output', 'printer-jobs'}
+JOYSTICK_COMMANDS = {'joystick-status', 'joystick-change'}
+JOYSTICK_CATEGORY = 'U64 Specific Settings'
+JOYSTICK_SETTING = 'Joystick Swapper'
+JOYSTICK_MODES = ('Normal', 'Swapped', 'WASD Port 1', 'WASD Port 2')
 REU_CATEGORY = 'C64 and Cartridge Settings'
 REU_SETTINGS = {'mode': 'RAM Expansion Unit', 'size': 'REU Size'}
 RUNNERS = {
@@ -480,6 +488,31 @@ def reu_management(host, command, args):
     return {'mode': mode, 'size': size}
 
 
+def joystick_management(host, command, args):
+    route = f'/v1/configs/{quote(JOYSTICK_CATEGORY)}/{quote(JOYSTICK_SETTING)}'
+
+    def read():
+        payload = rest_request(host, 'GET', route, 'joystick status')
+        setting = payload.get(JOYSTICK_CATEGORY, {}).get(JOYSTICK_SETTING, {})
+        values, current = setting.get('values'), setting.get('current')
+        if not isinstance(values, list) or current not in values or current not in JOYSTICK_MODES:
+            raise StorageError('The C64U did not report a supported joystick mode.')
+        return {'current': current, 'values': [mode for mode in JOYSTICK_MODES if mode in values]}
+
+    state = read()
+    if command == 'joystick-change':
+        value = args.get('value')
+        if value not in state['values']:
+            raise StorageError('The requested joystick mode is unavailable.')
+        if value != state['current']:
+            query = urlencode({'value': value}, quote_via=quote)
+            rest_request(host, 'PUT', f'{route}?{query}', 'joystick mode change')
+            state = read()
+            if state['current'] != value:
+                raise StorageError('The C64U did not confirm the requested joystick mode. Refresh to check the current mode.')
+    return state
+
+
 class LocalServer(ThreadingHTTPServer):
     daemon_threads = False
 
@@ -652,7 +685,7 @@ class Handler(SimpleHTTPRequestHandler):
             finally:
                 Thread(target=self.server.shutdown, daemon=True).start()
             return
-        commands = {'volumes', 'list', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'disk-edit', 'machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, 'local-settings'}
+        commands = {'volumes', 'list', 'search-tree', 'mkdir', 'rename', 'remove', 'transfer', 'duplicate', 'upload', 'download', 'download-cancel', 'disk-create', 'disk-edit', 'machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection', *DISK_COMMANDS, *RUNNERS, *DRIVE_COMMANDS, *REU_COMMANDS, *JOYSTICK_COMMANDS, *PRINTER_COMMANDS, 'local-settings'}
         command = url.path.removeprefix('/api/')
         if command not in commands or not url.path.startswith('/api/'):
             self.send_error(404)
@@ -660,7 +693,7 @@ class Handler(SimpleHTTPRequestHandler):
         connected = False
         output_started = False
         download = None
-        streaming = command in ('transfer', 'remove', 'duplicate')
+        streaming = command in ('transfer', 'remove', 'duplicate', 'search-tree')
 
         def emit(payload):
             self.wfile.write(json.dumps(payload).encode() + b'\n')
@@ -722,7 +755,7 @@ class Handler(SimpleHTTPRequestHandler):
                         if replacement:
                             Thread(target=self.server.shutdown, daemon=True).start()
                     return
-                if command in REU_COMMANDS or command in ('machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection'):
+                if command in REU_COMMANDS | JOYSTICK_COMMANDS | PRINTER_COMMANDS or command in ('machine-reset', 'machine-reboot', 'rom-status', 'rom-switch', 'rom-selection'):
                     with self.server.storage_lock:
                         if not self.server.target[0]:
                             raise StorageError('Enter the C64U address in Connection Settings.')
@@ -755,9 +788,22 @@ class Handler(SimpleHTTPRequestHandler):
                                         selections = load_selections(path)
                                         result = {**switch_roms(device_request, storage, arguments, selections),
                                                   'selections': public_selections(selections)}
+                        elif command in PRINTER_COMMANDS:
+                            device_request = partial(rest_request, host)
+                            if command == 'printer-status':
+                                result = {key: read_printer_setting(device_request, key) for key in PRINTER_FIELDS}
+                            elif command == 'printer-change':
+                                result = change_printer_setting(device_request, arguments.get('field'), arguments.get('value'))
+                            else:
+                                with connect(*self.server.target) as ftp:
+                                    storage = Storage(ftp, temp_only=self.server.temp_only)
+                                    result = (set_printer_output(device_request, storage, arguments)
+                                              if command == 'printer-output' else printer_jobs(device_request, storage))
+                        elif command in JOYSTICK_COMMANDS:
+                            result = joystick_management(host, command, arguments)
                         else:
                             result = reu_management(host, command, arguments)
-                    self.json_response({'value': result, 'connected': True})
+                    self.json_response({'value': result, 'connected': True, 'deviceAddress': host})
                     return
                 with self.server.storage_access(download):
                     if not self.server.target[0]:
@@ -789,6 +835,10 @@ class Handler(SimpleHTTPRequestHandler):
                             result = disk_command(host, storage, command, arguments, self.server.mount_modes)
                         elif command == 'download' and download is not None:
                             result = storage.download(arguments['location'], arguments['names'], data, download.check)
+                        elif command == 'search-tree':
+                            for path, entries in storage.search_folders(arguments['location']):
+                                emit({'progress': [path, entries]})
+                            result = None
                         elif command == 'disk-edit':
                             result = disk_editor(storage, arguments)
                         elif command == 'disk-create':
@@ -801,7 +851,7 @@ class Handler(SimpleHTTPRequestHandler):
                             result = self.perform(storage, command, arguments, data, progress,
                                                   length if command == 'upload' else None)
                 if streaming:
-                    emit({'value': result, 'connected': True})
+                    emit({'value': result, 'connected': True, 'deviceAddress': host})
                 elif command == 'download':
                     if download is not None:
                         download.check()
@@ -815,7 +865,7 @@ class Handler(SimpleHTTPRequestHandler):
                             download.check()
                         self.wfile.write(chunk)
                 else:
-                    self.json_response({'value': result, 'connected': True})
+                    self.json_response({'value': result, 'connected': True, 'deviceAddress': host})
         except (DownloadCancelled, KeyError, TypeError, ValueError, FTPError, StorageError, OSError, EOFError) as error:
             if download is not None and download.cancelled.is_set():
                 if not output_started:

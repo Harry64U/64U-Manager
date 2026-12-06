@@ -6,6 +6,18 @@ Choose a storage volume, then double-click folders to open them. Use **Up** or t
 
 Use **Actions** or right-click a selection for the commands available to it. You can create folders, upload files with the picker or drag and drop, download files, and copy, move, rename, duplicate, or delete items on writable storage. **Duplicate** creates a verified backup in the same folder and adds a number if the backup name already exists. **Refresh** rereads the current folder and checks available volumes.
 
+### Search the current folder and subfolders
+
+Type a partial filename in **Search for Filename**. Matching ignores case and covers subfolders of the current directory. At a volume root, it covers the whole volume. Use **All File Types** to narrow the results. Use the **Path** column to distinguish matching names, or select **Open Containing Folder** from the result’s actions. **Cancel Search** stops the scan and shows matches already collected. The **×** clears the query and brings back the original file list.
+
+### Copy and move between folders
+
+Choose **Copy** or **Move** from the selected files’ actions. The source pane keeps the selection visible while you browse the destination independently. Use **Copy to Destination**, **Move to Destination**, or drag the selection to the destination pane or a folder. Review any conflicts before continuing. Both panes stay open while the progress area reports processed items and remain available for review after the transfer. Choose **Close** when finished.
+
+### View images
+
+Select a supported image and choose **View**. The toolbar offers **Zoom Out**, **Zoom In**, **Fit to Window**, **Fit to Width**, and **100%**. Type a percentage directly or scroll over the percentage field to adjust zoom by 10 points. Scroll inside the image area to inspect larger images.
+
 ### Read game manuals, maps, and other PDFs
 
 On Linux and Windows, select a `.pdf` file in File Manager and choose **View** from **Actions** or the right-click menu. The document opens inside 64U Manager, so you can read game manuals, instruction booklets, maps, and reference documents alongside your C64 files without downloading a separate copy first. The integrated viewer uses your browser’s built-in PDF support.
@@ -30,7 +42,7 @@ In a writable folder, choose **Create Blank Disk Image** from **Actions** or the
 
 Open a standard writable D64, D71, or D81 with **Disk Editor**, or double-click it. Read-only layouts use **View Directory**. The disk window shows the remaining free blocks. Click a file to select it, Ctrl-click to select several, or Shift-click to select a range. Right-click selected files for **Copy to Clipboard**, **Rename**, **Download to PC**, or **Delete**, depending on the selection. Right-click empty space for **Paste from Clipboard** when a file can be pasted, **Upload from PC** on writable images, or **Refresh Directory** to reload the listing. Confirm before deleting selected files.
 
-To copy directly between images, select the source files and choose **Copy to Clipboard**. Close the source window, then right-click the destination image and choose **Paste into Disk Image**. You can also open the destination and right-click empty space and choose **Paste from Clipboard**. To copy from File Manager into an image, select files, choose **Copy**, then **Copy for Paste**. To copy files out, choose **Copy to Clipboard** in the disk window and use **Paste** in the destination File Manager folder. Clipboard transfers need no manual extraction or intermediate files on the PC. When a paste or upload finds an existing filename, choose **Replace**, **Skip**, or **Cancel**. For a batch, **Replace All** or **Skip All** applies to the current and remaining conflicts. Cancel leaves the image unchanged. An approved replacement counts the blocks released by the original file. The editor verifies the staged image before committing any changes.
+To copy directly between images, select the source files and choose **Copy to Clipboard**. Close the source window, then right-click the destination image and choose **Paste into Disk Image**. You can also open the destination and right-click empty space and choose **Paste from Clipboard**. To copy from File Manager into an image, select files, choose **Copy**, then **Copy to Clipboard**. To copy files out, choose **Copy to Clipboard** in the disk window and use **Paste** in the destination File Manager folder. Clipboard transfers need no manual extraction or intermediate files on the PC. When a paste or upload finds an existing filename, choose **Replace**, **Skip**, or **Cancel**. For a batch, **Replace All** or **Skip All** applies to the current and remaining conflicts. Cancel leaves the image unchanged. An approved replacement counts the blocks released by the original file. The editor verifies the staged image before committing any changes.
 
 Editing supports standard-size images and closed PRG, SEQ, and USR files. Mounted images must be ejected safely before editing. Extended D64 images and images with sector error tables remain viewable. Files whose Commodore names cannot be represented on the PC are exported as P00, S00, or U00 transfer files, which retain the original name and payload when imported again.
 
@@ -84,6 +96,69 @@ On the C64U, open **Menu → Network Services & Timezone** and set **Web Remote 
 
 Open **Settings** and use **Connection** to enter a different C64U IPv4 address, change the local server port, or reconnect. The default port is 64000 and the standard address is http://localhost:64000/. The installed service saves connection settings under `/var/lib/64u-manager/` on Linux and `%ProgramData%\64U-Manager\` on Windows. The server binds to localhost and continues running after you close the browser.
 
+### Joystick Input
+
+Under **Joystick Settings**, choose **Normal**, **Swap Joysticks**, **WASD Port 1**, or **WASD Port 2**. The active mode is green. When swapped mode is active, its button reads **Swapped**. Choose **Refresh** to read the current firmware setting again. These controls neither reboot the machine nor save settings to Flash.
+
+Use **C64U Web Server** in the sidebar to open the connected unit’s native web interface in a new tab.
+
+## Printer Manager
+
+Use **Printer Settings** to choose the printer mode, device number, emulation, output format, and output path on the connected C64U. Use **Browse** for the destination directory and **Save** to change the filename prefix. Select one or more generated pages in **Print Jobs** to download or delete them.
+
+### Print preview and PDF export
+
+In Printer Manager, select a generated PNG and choose **Preview**. Use **Zoom Out**, **Zoom In**, **Fit to Window**, **Fit to Width**, or **100%**. Scroll the preview to inspect a page larger than the window.
+
+Select one or more PNG pages and choose **Save as PDF** to download one PDF in list order. It uses the same browser download workflow as **Download**. In Firefox, enable **Always ask you where to save files** in the browser's download settings to choose the folder and filename or cancel in the save dialog. If Firefox saves PDFs without prompting, set **Portable Document Format (PDF)** to **Save File** in Firefox’s Applications list. You can also cancel while the PDF is being prepared.
+
 ## About
 
 Open **About** to see the application version, its CC0 1.0 Universal dedication, and its independent-project statement.
+
+## Screenshot index
+
+All captures use the V1.0.4 interface and sample data.
+
+### File Manager and viewers
+
+- [File Manager](screenshots/file-manager.png)
+- [Recursive filename search](screenshots/recursive-search.png)
+- [Dual-pane Copy](screenshots/dual-pane-copy.png)
+- [Dual-pane Move](screenshots/dual-pane-move.png)
+- [New Folder](screenshots/new-folder.png)
+- [Rename file](screenshots/rename.png)
+- [Delete confirmation](screenshots/delete.png)
+- [Favorites](screenshots/favorites.png)
+- [Manage Favorites](screenshots/manage-favorites.png)
+- [Recent Files](screenshots/recent-files.png)
+- [Cancel a folder download](screenshots/download-cancellation.png)
+- [Image Preview](screenshots/image-preview.png)
+- [PDF viewer](screenshots/pdf-viewer.png)
+- [Text editor](screenshots/text-viewer.png)
+
+### Disk images and machine controls
+
+- [Disk Editor](screenshots/disk-editor.png)
+- [Disk Editor context menu](screenshots/disk-editor-menu.png)
+- [DNP Disk Editor](screenshots/dnp-disk-editor.png)
+- [Disk Editor filename conflict](screenshots/disk-filename-conflict.png)
+- [Disk image properties](screenshots/disk-properties.png)
+- [Create Blank Disk Image](screenshots/create-blank-disk.png)
+- [Create Blank DNP](screenshots/create-dnp.png)
+- [Load Disk Image](screenshots/load-disk-image.png)
+- [Drives](screenshots/drives.png)
+- [Reset C64 confirmation](screenshots/reset-confirmation.png)
+- [Reboot C64 confirmation](screenshots/reboot-confirmation.png)
+
+### Settings and Printer Manager
+
+- [Settings](screenshots/settings.png)
+- [ROM Selection and Joystick Input](screenshots/rom-selection-and-joystick.png)
+- [ROM activation confirmation](screenshots/rom-activation.png)
+- [ROM activation progress](screenshots/rom-activation-progress.png)
+- [Printer Manager](screenshots/printer-manager.png)
+- [Printer Output Directory](screenshots/printer-output-directory.png)
+- [Print Preview](screenshots/print-preview.png)
+- [Delete Print Jobs confirmation](screenshots/delete-print-jobs.png)
+- [About](screenshots/about.png)

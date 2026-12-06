@@ -191,6 +191,94 @@ function attachTextEditor(dialog, media, name, documentText, {save, discard}) {
   }, {once: true});
 }
 
+function zoomableImage(image) {
+  const view = document.createElement('div');
+  view.className = 'image-preview';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'image-preview-toolbar';
+  toolbar.setAttribute('role', 'group');
+  toolbar.setAttribute('aria-label', 'Image zoom');
+  const viewport = document.createElement('div');
+  viewport.className = 'image-preview-image';
+  viewport.tabIndex = 0;
+  viewport.setAttribute('aria-label', 'Image preview');
+  const zoomField = document.createElement('label');
+  zoomField.className = 'image-preview-zoom ui-center-content ui-input-frame';
+  const percentage = document.createElement('input');
+  percentage.type = 'number';
+  percentage.min = '1';
+  percentage.max = '800';
+  percentage.step = 'any';
+  percentage.setAttribute('aria-label', 'Zoom percentage');
+  const unit = document.createElement('span');
+  unit.textContent = '%';
+  unit.setAttribute('aria-hidden', 'true');
+  zoomField.append(percentage, unit);
+  let scale = 1;
+  let fit = 'window';
+
+  function show(next) {
+    scale = next;
+    image.style.width = image.naturalWidth * scale + 'px';
+    percentage.value = String(Number((scale * 100).toFixed(2)));
+  }
+
+  function fitImage() {
+    if (!fit || !viewport.offsetWidth || !viewport.offsetHeight) return;
+    if (fit === 'width') show(viewport.clientWidth / image.naturalWidth);
+    else show(Math.min(1, viewport.offsetWidth / image.naturalWidth, viewport.offsetHeight / image.naturalHeight));
+  }
+
+  function fitTo(mode) {
+    fit = mode;
+    viewport.toggleAttribute('data-fit-width', fit === 'width');
+    fitImage();
+  }
+
+  function setZoom(next) {
+    fitTo(null);
+    show(Math.min(8, Math.max(.01, next)));
+  }
+
+  function enterZoom() {
+    const value = percentage.valueAsNumber;
+    if (Number.isFinite(value)) setZoom(value / 100);
+    else show(scale);
+  }
+
+  percentage.addEventListener('change', enterZoom);
+  percentage.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    enterZoom();
+  });
+  zoomField.addEventListener('wheel', event => {
+    if (!event.deltaY || event.ctrlKey) return;
+    event.preventDefault();
+    setZoom((Number(percentage.value || scale * 100) + (event.deltaY < 0 ? 10 : -10)) / 100);
+  }, {passive: false});
+
+  function button(label, action) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'ui-center-content';
+    control.textContent = label;
+    control.addEventListener('click', action);
+    return control;
+  }
+
+  toolbar.append(button('Zoom Out', () => setZoom(scale * .8)), zoomField,
+    button('Zoom In', () => setZoom(scale * 1.25)),
+    button('Fit to Window', () => fitTo('window')),
+    button('Fit to Width', () => fitTo('width')),
+    button('100%', () => setZoom(1)));
+  view.append(toolbar, viewport);
+  viewport.append(image);
+  const observer = new ResizeObserver(fitImage);
+  observer.observe(viewport);
+  return {view, cleanup: () => observer.disconnect()};
+}
+
 export async function showFileViewer(dialog, name, type, data, invoker, editor) {
   const download = dialog.querySelector('#viewer-download');
   let media;
@@ -233,7 +321,9 @@ export async function showFileViewer(dialog, name, type, data, invoker, editor) 
     download.href = url;
     download.download = name;
   }
-  presentViewer(dialog, name, media, invoker, () => {
+  const zoom = media instanceof HTMLImageElement ? zoomableImage(media) : null;
+  presentViewer(dialog, name, zoom?.view ?? media, invoker, () => {
+    zoom?.cleanup();
     download.removeAttribute('href');
     download.removeAttribute('download');
     if (url) URL.revokeObjectURL(url);

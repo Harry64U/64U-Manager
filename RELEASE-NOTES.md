@@ -1,19 +1,31 @@
-# 64U Manager V1.0.3
+# 64U Manager V1.0.4
 
-## ROM Set 1 and ROM Set 2
+## Find and transfer files
 
-Save two independent ROM sets in **Settings**. Each set includes a KERNAL and separate 1541, 1571, and 1581 selections that apply to both virtual floppy drives. Choose **Built-in Standard** for the built-in KERNAL, or choose a compatible ROM registered on your C64U. Custom ROMs, including JiffyDOS and KERNAL color variants, must already be available through the native C64U menu. Use **Refresh ROM List** after registering a ROM.
+Search filenames recursively across the current folder or storage volume. Filter matches by type, inspect their paths, and open a result’s containing folder. The dual-pane Copy and Move dialogs keep the source and destination visible during browsing, drag and drop, and transfer progress.
 
-Choose **Use This ROM Set** and confirm. 64U Manager applies the selected ROMs, automatically reboots the C64, and verifies the result. A green **Active ROM Set** indicator marks the verified set. Saving selections alone leaves the running machine unchanged. Activation requires both virtual floppy drives to be empty. Changes apply to the current session and are never saved to the C64U’s Flash configuration. The release contains no ROM images.
+## Printer Manager and image preview
 
-## Redesigned Settings
+Configure the C64U’s virtual printer and browse generated print jobs. Preview PNG pages, download or delete selected jobs, and export several pages directly to one PDF. File Manager now uses the same zoomable image preview, with an editable percentage, wheel zoom, Fit to Window, Fit to Width, and 100% actual size.
 
-Settings now separates connection and REU controls from the two ROM panels. The REU status control displays **ON** or **OFF** and remains clickable. Memory Size and Refresh stay alongside it. ROM activation includes a confirmation, a progress dialog, and recovery reporting if verification fails. Sidebar navigation and the Reset and Reboot confirmation dialogs also have updated styling.
+## Joystick Input and native web shortcut
 
-## File Manager, Disk Editor, and PDF viewer
+Switch between Normal, Swapped, WASD Port 1, and WASD Port 2 in Settings. The interface highlights the mode confirmed by the C64U. The **C64U Web Server** sidebar shortcut opens the connected device’s native web interface.
 
-Edit D64, D71, D81, and DNP images directly in File Manager. Copy files between images, manage DNP subfolders, resolve duplicate filenames, and check free blocks. The editor protects mounted images and verifies staged writes before committing them.
+## Existing tools
 
-Read game manuals, instructions, maps, and reference documents in the integrated PDF viewer on Linux and Windows. Open a PDF with **View** in File Manager.
+The Disk Editor remains available for D64, D71, D81, and DNP images, and the integrated PDF viewer opens manuals, maps, and reference documents inside File Manager. Settings continues to support two independently configurable ROM sets with verified activation and automatic reboot.
 
 See [installation and upgrade instructions](INSTALL.md), the [User Guide](USER-GUIDE.md), and [known limitations](KNOWN-LIMITATIONS.md). Original project-owned material is dedicated under [CC0 1.0 Universal](LICENSE). 64U Manager is independent of Commodore and is not affiliated with or endorsed by Commodore.
+
+## Screenshots
+
+- [Recursive filename search](screenshots/recursive-search.png)
+- [Dual-pane Copy](screenshots/dual-pane-copy.png)
+- [Dual-pane Move](screenshots/dual-pane-move.png)
+- [Printer Manager](screenshots/printer-manager.png)
+- [Print Preview](screenshots/print-preview.png)
+- [Image Preview](screenshots/image-preview.png)
+- [ROM Selection and Joystick Input](screenshots/rom-selection-and-joystick.png)
+
+See the [full screenshot index](USER-GUIDE.md#screenshot-index).

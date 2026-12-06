@@ -1,8 +1,14 @@
-# 64U Manager 1.0.3
+# 64U Manager 1.0.4
 
 64U Manager is an independent browser-based application for Linux and Windows that manages a Commodore 64 Ultimate. It runs a local Python server and opens its interface in your browser. It uses the device’s native REST and FTP services. Setup takes place on the PC and requires no C64U software installation or firmware changes.
 
 ## Features
+
+- **Recursive filename search** looks through the current folder and its subfolders. Filter by file type, see the path of each match, and open the containing folder.
+- **Dual-pane Copy and Move** keeps source and destination visible, with drag and drop and transfer progress.
+- **Printer Manager** configures the native printer, previews PNG pages, and exports selected pages directly to a single PDF.
+- **Joystick Input and C64U Web Server** provide native joystick mode selection and a shortcut to the connected machine’s web interface.
+- **Image preview** shares zoom, fit modes, and scrolling between File Manager and Printer Manager.
 
 - **ROM Set 1 and ROM Set 2** in Settings. Save a KERNAL and separate 1541, 1571, and 1581 choices for both virtual drives. Use the built-in KERNAL or a compatible ROM registered through the native C64U menu, then choose **Refresh ROM List**. **Use This ROM Set** applies the saved choices and automatically reboots the C64 after confirmation. The green **Active ROM Set** indicator identifies the verified set. Both sets are independently configurable. ROM changes are session-only.
 - **Integrated Disk Editor** for D64, D71, D81, and DNP. Select multiple files and copy them directly between images. Rename, delete, upload, and download files, resolve duplicate filenames, and see remaining free blocks. Browse and create DNP subdirectories. Mounted images are protected and writes are verified before commit.
@@ -18,27 +24,55 @@
 
 ## Screenshots
 
-64U Manager V1.0.3 at 120% Firefox zoom, showing sample files and drive assignments.
+Captured at 120% Firefox zoom with sample data. The [User Guide screenshot index](USER-GUIDE.md#screenshot-index) also covers the dialogs and viewers.
 
-### File Manager — folders and file types
+### File Manager
 
-![File Manager showing sample folders and files with their type, modification date, and size](screenshots/file-manager.png)
+![File Manager](screenshots/file-manager.png)
+
+### Recursive filename search
+
+![Recursive filename search](screenshots/recursive-search.png)
+
+### Dual-pane Copy
+
+![Dual-pane Copy](screenshots/dual-pane-copy.png)
+
+### Dual-pane Move
+
+![Dual-pane Move](screenshots/dual-pane-move.png)
 
 ### Disk Editor
 
-![Disk Editor showing sample PRG and SEQ files and remaining free blocks](screenshots/disk-editor.png)
+![Disk Editor](screenshots/disk-editor.png)
 
-### Drives — virtual floppy drives and Virtual Hard Drive
+### Drives
 
-![Drives page showing two mounted virtual floppy images, a Virtual Hard Drive partition, and unassigned IEC positions](screenshots/drives.png)
+![Drives](screenshots/drives.png)
 
-### Settings — connection and REU controls
+### Settings
 
-![Settings page showing Connection, RAM Expansion Unit (REU), and ROM Set 1 and ROM Set 2 panels](screenshots/settings.png)
+![Settings](screenshots/settings.png)
 
-### About — version and public domain dedication
+### ROM Selection and Joystick Input
 
-![About page showing version 1.0.3, the CC0 dedication, and the non-affiliation statement](screenshots/about.png)
+![ROM Selection and Joystick Input](screenshots/rom-selection-and-joystick.png)
+
+### Printer Manager
+
+![Printer Manager](screenshots/printer-manager.png)
+
+### Image Preview
+
+![Image Preview](screenshots/image-preview.png)
+
+### Print Preview
+
+![Print Preview](screenshots/print-preview.png)
+
+### About
+
+![About](screenshots/about.png)
 
 ## System requirements
 
@@ -57,7 +91,7 @@ The project owner dedicates the original project-owned 64U Manager source code, 
 - [Windows installer build instructions](windows/BUILD-SERVICE.md)
 - [User guide](USER-GUIDE.md)
 - [Known limitations](KNOWN-LIMITATIONS.md)
-- [V1.0.3 release notes](RELEASE-NOTES.md) and [Changelog](CHANGELOG.md)
+- [V1.0.4 release notes](RELEASE-NOTES.md) and [Changelog](CHANGELOG.md)
 - [Artwork, dependencies, and trademarks](ATTRIBUTION.md)
 
 64U Manager is independent of Commodore and is not affiliated with, endorsed by, or sponsored by Commodore. Commodore and Commodore 64 Ultimate are used to identify the supported hardware. Trademarks belong to their respective owners.

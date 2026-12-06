@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4
+
+- Added recursive filename search with file-type filtering, result paths, cancellation, and Open Containing Folder.
+- Added dual-pane Copy and Move with independently browsable destinations, drag and drop, and transfer progress.
+- Added Printer Manager with native printer settings, PNG preview, download, deletion, and direct multi-page PDF export.
+- Added Joystick Input modes and a shortcut to the connected C64U’s native web server.
+- Shared the zoomable image preview between File Manager and Printer Manager.
+- Refined the shared theme, toolbar, settings layout, and notifications.
+
 ## 1.0.3
 
 - Added independently configurable ROM Set 1 and ROM Set 2 for the KERNAL and virtual 1541, 1571, and 1581 drives. Refresh the list after registering custom ROMs through the native C64U menu.

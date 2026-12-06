@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: CC0-1.0
+import {FileManager, formatSize, typeOf} from './model.js';
+import {printJobsPdf} from './print-pdf.js';
+
+const fields = {
+  enabled: 'Printer', device: 'Device Number',
+  emulation: 'Printer Emulation', commodore: 'Character Set', epson: 'Character Set', ibm: 'Character Set',
+  format: 'Output Format', density: 'Ink Density',
+  height: 'Page Height (Lines)', margin: 'Top Margin (Lines)'
+};
+const png = name => /\.png$/i.test(name);
+
+export function createPrinterPanel({page, backend, dialog, pickDirectory, preview, saveDownload, showActivity, icon}) {
+  const get = id => page.querySelector('#printer-' + id);
+  const refreshSettings = get('refresh-settings');
+  const refreshJobs = get('refresh-jobs');
+  const settingsFields = get('settings-fields');
+  const prefixForm = get('prefix-form');
+  const prefix = get('prefix');
+  const directory = get('directory');
+  const browse = get('browse');
+  const jobsList = get('jobs-list');
+  const listFrame = jobsList.closest('.table-frame');
+  const jobsNote = get('jobs-note');
+  const error = get('error');
+  const actions = Object.fromEntries(['preview', 'download', 'pdf', 'delete'].map(id => [id, get(id)]));
+  let address;
+  let settings;
+  let jobs;
+  let busy = false;
+  const jobFiles = new FileManager(backend);
+
+  function output(value = '') {
+    const slash = value.lastIndexOf('/');
+    directory.textContent = slash >= 0 ? value.slice(0, slash) : '';
+    prefix.value = value.slice(slash + 1);
+  }
+
+  function drawSettings() {
+    settingsFields.replaceChildren();
+    if (!settings) return;
+    const emulation = settings.emulation.current;
+    const charset = emulation.startsWith('Epson') ? 'epson' : emulation.startsWith('IBM') ? 'ibm' : 'commodore';
+    for (const [key, title] of Object.entries(fields)) {
+      if (['commodore', 'epson', 'ibm'].includes(key) && charset !== key) continue;
+      const {current, values, min, max} = settings[key];
+      const label = document.createElement('label');
+      label.textContent = title;
+      let control;
+      if (key === 'enabled') {
+        control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'state-switch';
+        control.setAttribute('role', 'switch');
+        control.setAttribute('aria-label', 'Printer');
+        const enabled = current === 'Enabled';
+        control.setAttribute('aria-checked', String(enabled));
+        control.textContent = enabled ? 'ON' : 'OFF';
+        control.addEventListener('click', () => change(key, enabled ? 'Disabled' : 'Enabled'));
+      } else if (values || key === 'device') {
+        control = document.createElement('select');
+        for (const value of values ?? [min, max]) control.add(new Option(value, value));
+        control.value = current;
+        control.addEventListener('change', () => change(key, key === 'device' ? Number(control.value) : control.value));
+      } else {
+        control = document.createElement('input');
+        control.type = 'number';
+        control.min = min;
+        control.max = max;
+        control.value = current;
+        control.required = true;
+        control.addEventListener('change', () => {
+          if (control.reportValidity()) void change(key, control.valueAsNumber);
+          else control.value = current;
+        });
+      }
+      label.append(control);
+      settingsFields.append(label);
+    }
+  }
+
+  function chosen() {
+    return jobFiles.ordered.filter(file => jobFiles.selected.has(file.name)).map(file => file.name);
+  }
+
+  function controls() {
+    const disabled = !address || busy;
+    const names = chosen();
+    refreshSettings.disabled = refreshJobs.disabled = disabled;
+    for (const control of settingsFields.querySelectorAll('select,input,button')) control.disabled = disabled;
+    browse.disabled = prefix.disabled = prefixForm.querySelector('button').disabled = disabled || !settings;
+    for (const row of jobsList.rows) {
+      const selected = jobFiles.selected.has(row.dataset.name);
+      row.classList.toggle('selected', selected);
+      row.setAttribute('aria-selected', String(selected));
+    }
+    actions.preview.disabled = disabled || names.length !== 1 || !png(names[0]);
+    actions.download.disabled = actions.delete.disabled = disabled || !names.length;
+    actions.pdf.disabled = disabled || !names.length || !names.every(png);
+  }
+
+  function drawJobs() {
+    jobsList.replaceChildren();
+    jobsNote.textContent = !address ? 'Connect to the C64U to manage the printer.' :
+      jobs && !jobs.files.length ? 'No print jobs for this output prefix.' : '';
+    for (const file of jobFiles.ordered) {
+      const row = jobsList.insertRow();
+      row.dataset.name = file.name;
+      row.tabIndex = -1;
+      const filename = document.createElement('div');
+      filename.className = 'filename';
+      const name = document.createElement('span');
+      name.textContent = file.name;
+      filename.append(icon(typeOf(file).icon), name);
+      row.insertCell().append(filename);
+      const size = row.insertCell();
+      size.className = 'size-cell';
+      size.textContent = formatSize(file.size);
+    }
+  }
+
+  function selectRow(row, event) {
+    jobFiles.select(row.dataset.name, {toggle: event.ctrlKey || event.metaKey, range: event.shiftKey});
+    controls();
+  }
+
+  listFrame.addEventListener('click', event => {
+    if (!address || busy || dialog.active || event.target.closest('thead')) return;
+    const row = event.target.closest('tr[data-name]');
+    if (row) {
+      row.focus({preventScroll: true});
+      selectRow(row, event);
+    } else {
+      listFrame.focus({preventScroll: true});
+      jobFiles.selectAll(false);
+      controls();
+    }
+  });
+
+  listFrame.addEventListener('keydown', event => {
+    if (!address || busy || dialog.active) return;
+    const row = event.target.closest('tr[data-name]');
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      jobFiles.selectAll(true);
+      controls();
+    } else if (event.key === ' ' && row) {
+      event.preventDefault();
+      selectRow(row, event);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = !row ? jobsList.rows[0] :
+        event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+      next?.focus();
+    }
+  });
+
+  async function loadJobs(target) {
+    try {
+      const result = await backend.request('printer-jobs');
+      if (address !== target) return;
+      if (jobs?.output !== result.output) {
+        jobFiles.selectAll(false);
+        listFrame.scrollTop = 0;
+      }
+      jobFiles.entries = result.files;
+      jobFiles.filter('', '');
+      jobs = result;
+    } catch (failure) {
+      jobs = undefined;
+      jobFiles.entries = [];
+      jobFiles.selectAll(false);
+      throw failure;
+    } finally {
+      drawJobs();
+    }
+  }
+
+  async function run(work, message, cancel) {
+    if (!address || busy || page.hidden || dialog.active) return;
+    const target = address;
+    busy = true;
+    error.hidden = true;
+    controls();
+    const finish = showActivity(message, undefined, cancel);
+    try {
+      await work(target);
+    } catch (failure) {
+      error.textContent = failure.message;
+      error.hidden = false;
+    } finally {
+      finish();
+      busy = false;
+      controls();
+      if (address && address !== target) void refresh();
+    }
+  }
+
+  function refresh() {
+    return run(async target => {
+      const result = await backend.request('printer-status');
+      if (address !== target) return;
+      settings = result;
+      output(result.output.current);
+      drawSettings();
+      await loadJobs(target);
+    }, 'Refreshing printer');
+  }
+
+  function change(field, value) {
+    return run(async target => {
+      try {
+        const setting = await backend.request('printer-change', {field, value});
+        if (address === target) settings[field] = setting;
+      } finally {
+        drawSettings();
+      }
+    }, 'Updating printer');
+  }
+
+  async function changeOutput(target, location) {
+    const result = await backend.request('printer-output', {location, prefix: prefix.value});
+    if (address !== target) return;
+    settings.output = result;
+    output(result.current);
+    await loadJobs(target);
+  }
+
+  refreshSettings.addEventListener('click', refresh);
+  refreshJobs.addEventListener('click', () => run(loadJobs, 'Refreshing print jobs'));
+  browse.addEventListener('click', () => run(async target => {
+    const location = await pickDirectory(jobs?.location);
+    if (location && target === address) await changeOutput(target, location);
+  }));
+  prefixForm.addEventListener('submit', event => {
+    event.preventDefault();
+    void run(target => changeOutput(target), 'Updating printer output');
+  });
+
+  actions.preview.addEventListener('click', () => run(async target => {
+    const [name] = chosen();
+    const {data} = await backend.download(jobs.location, [name]);
+    if (address === target) await preview(name, data, actions.preview);
+  }, 'Loading print preview'));
+  actions.download.addEventListener('click', () => run(async target => {
+    const result = await backend.download(jobs.location, chosen());
+    if (address === target) saveDownload(result.data, result.name);
+  }, 'Preparing download'));
+  async function* selectedPages(target, signal) {
+    const location = jobs.location;
+    for (const name of chosen()) {
+      signal.throwIfAborted();
+      const result = await backend.download(location, [name], undefined, {signal});
+      if (address !== target) throw new Error('The C64U connection changed while loading print pages.');
+      yield result;
+    }
+  }
+
+  actions.pdf.addEventListener('click', () => {
+    const controller = new AbortController();
+    const {signal} = controller;
+    void run(async target => {
+      try {
+        const pdf = await printJobsPdf(selectedPages(target, signal));
+        if (!signal.aborted && address === target) saveDownload(pdf, 'C64U Print Jobs.pdf');
+      } catch (failure) {
+        if (!signal.aborted) throw failure;
+      }
+    }, 'Preparing PDF', () => controller.abort());
+  });
+  actions.delete.addEventListener('click', () => run(async target => {
+    const names = chosen();
+    const location = jobs.location;
+    const confirmed = await dialog.show({
+      title: 'Delete Print Jobs',
+      note: 'Permanently delete ' + (names.length === 1 ? names[0] : names.length + ' selected print jobs') + '?',
+      accept: 'Delete', destructive: true
+    });
+    if (!confirmed || target !== address) return;
+    await backend.remove(location, names);
+    await loadJobs(target);
+  }));
+
+  drawJobs();
+  return {
+    refresh,
+    setAddress(next) {
+      if (address === next) return;
+      address = next;
+      settings = jobs = undefined;
+      jobFiles.entries = [];
+      jobFiles.selectAll(false);
+      output();
+      drawSettings();
+      drawJobs();
+      error.hidden = true;
+      controls();
+      if (address) void refresh();
+    }
+  };
+}

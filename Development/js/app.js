@@ -3,8 +3,12 @@ import {SimulatedFilesystem} from './simulator.js';
 import {LiveFilesystem} from './live.js';
 import * as runtime from './runtime.js';
 import {FileManager, typeOf, formatSize, formatModified} from './model.js';
+import {createFilenameSearch} from './filename-search.js';
 import {createDrivePanel} from './drive-panel.js';
 import {createReuPanel} from './reu-panel.js';
+import {createJoystickPanel} from './joystick-panel.js';
+import {createPrinterPanel} from './printer-panel.js';
+import {transferPanes} from './transfer-panes.js';
 import {OperationDialog} from './dialog.js';
 import {zip} from './archive.js';
 import {openZip} from './archive-reader.js';
@@ -17,6 +21,9 @@ const virtualDrive = 'virtual-hard-drive';
 const backend = liveMode ? new LiveFilesystem(hardwareStatus) : new SimulatedFilesystem();
 
 const manager = new FileManager(backend);
+const filenameSearch = createFilenameSearch(backend, updateFilenameSearch);
+const visibleManager = () => filenameSearch.scan ? filenameSearch.results : manager;
+const rowKey = row => row.dataset.searchKey ?? row.dataset.name;
 const dialog = new OperationDialog($('operation'));
 const viewer = $('viewer');
 const actionMenu = $('actions');
@@ -90,11 +97,36 @@ let scrollFrame;
 const virtualLimit = 500;
 const search = element('input');
 search.type = 'search';
-search.placeholder = 'Search Filenames';
-search.setAttribute('aria-label', 'Search Filenames');
-const typeFilter = element('select');
+search.id = 'filename-query';
+search.autocomplete = 'off';
+search.autocapitalize = 'off';
+search.spellcheck = false;
+search.setAttribute('autocorrect', 'off');
+const clearSearch = element('button', undefined, 'ui-field-clear');
+clearSearch.append(element('span', '×'));
+clearSearch.type = 'button';
+clearSearch.hidden = true;
+clearSearch.title = 'Clear Search';
+clearSearch.setAttribute('aria-label', 'Clear Search');
+const typeFilter = element('select', undefined, 'ui-toolbar-control');
 typeFilter.setAttribute('aria-label', 'Filter by File Type');
-function hardwareStatus(connected, failed = false) {
+const nativeHttp = $('native-http');
+const joystick = liveMode ? createJoystickPanel({panel: $('joystick-panel'), backend}) : null;
+const printer = liveMode ? createPrinterPanel({
+  page: $('printer-page'), backend, dialog, showActivity, saveDownload, icon,
+  pickDirectory: async start => printerDirectoryDialog(start, await backend.volumes()),
+  preview: (name, data, invoker) => showFileViewer(viewer, name, 'image/png', data, invoker)
+}) : null;
+let nativeHttpAddress;
+nativeHttp.addEventListener('click', () => {
+  if (!nativeHttp.disabled) window.open(`http://${nativeHttpAddress}/`, '_blank', 'noopener,noreferrer');
+});
+function hardwareStatus(connected, failed = false, deviceAddress) {
+  if (!connected) nativeHttpAddress = undefined;
+  else if (deviceAddress) nativeHttpAddress = deviceAddress;
+  nativeHttp.disabled = !nativeHttpAddress;
+  joystick?.setAddress(nativeHttpAddress);
+  printer?.setAddress(nativeHttpAddress);
   const panel = $('connection');
   const state = connected === null ? 'waiting' : connected ? 'online' : 'offline';
   panel.classList.toggle('connection-error', connected === false && failed && navigator.onLine);
@@ -226,12 +258,64 @@ function readLastFolder() {
 }
 
 async function openFolderLocation(volume, path, onPage) {
+  if (filenameSearch.scan?.running) filenameSearch.cancel();
   await manager.go(volume, path, onPage);
   try {
     localStorage.setItem(lastFolderKey, JSON.stringify(manager.location));
   } catch {
     // Folder navigation still works without browser storage.
   }
+}
+
+function searchPathLabel(path) {
+  const volume = filenameSearch.scan.location.volume;
+  const label = volumes.find(item => item.id === volume)?.label ?? volume;
+  return [label, ...path.map((name, index) => index === 0 ? partitionLabel(volume, name) : name)].join(' / ');
+}
+
+function updateFilenameSearch(event) {
+  const scan = filenameSearch.scan;
+  const progress = $('filename-search-progress');
+  progress.hidden = !scan;
+  $('filename-search-path').hidden = !scan;
+  if (!scan) return;
+  progress.querySelector('button').hidden = !scan.running;
+  progress.querySelector('span').textContent = scan.running ? 'Searching… ' + scan.folders.toLocaleString() + ' folders scanned' :
+    scan.error ? 'Search incomplete. ' + scan.error : scan.cancelled ? 'Search cancelled. Showing partial results.' : 'Search complete.';
+  if (event === 'complete') {
+    syncFileTypes(filenameSearch.results);
+    renderEntries();
+  }
+}
+
+function clearFilenameSearch() {
+  filenameSearch.clear();
+  updateFilenameSearch();
+}
+
+function filterFiles(immediate = false) {
+  closeActions();
+  const type = typeFilter.value;
+  if (search.value.trim()) {
+    if (!filenameSearch.scan) filenameSearch.results.order = manager.order;
+    filenameSearch.filter(manager.location, search.value, type, immediate);
+  } else {
+    clearFilenameSearch();
+    manager.filter('', type);
+    syncFileTypes(manager);
+  }
+  updateFilenameSearch();
+  listing.scrollTop = 0;
+  renderEntries();
+}
+
+function selectionContext() {
+  const view = visibleManager();
+  const entries = view.selected.size === 1 || filenameSearch.scan
+    ? view.entries.filter(entry => view.selected.has(view.entryKey(entry))) : [];
+  const location = filenameSearch.scan && entries.length
+    ? {...manager.location, path: entries[0].searchPath} : manager.location;
+  return {view, entries, location, names: filenameSearch.scan ? entries.map(entry => entry.name) : [...manager.selected]};
 }
 
 function changeFolder(volume, path, onOpened) {
@@ -253,18 +337,19 @@ function partitionLabel(volume, name) {
 }
 
 function availableActions() {
-  const count = manager.selected.size;
   if (busy || dialog.active || !manager.location) return [];
-  const {volume, path} = manager.location;
+  const {view, entries, location, names} = selectionContext();
+  const count = names.length;
+  const {volume, path} = location;
   const partition = volumes.find(item => item.id === virtualDrive)?.partitions.find(item => item.name === path[0]);
   const inDnp = volume === virtualDrive && (partition?.dnp || path.slice(1).some(name => /\.dnp$/i.test(name)));
-  const folderActions = liveMode && canWrite() && !inDnp ? [createDiskAction] : [];
-  if (liveMode && canWrite() && fileClipboard?.slots) folderActions.unshift({id: 'disk-folder-paste', label: 'Paste'});
+  const writable = canWrite(volume, path);
+  const folderActions = !filenameSearch.scan && liveMode && writable && !inDnp ? [createDiskAction] : [];
+  if (!filenameSearch.scan && liveMode && writable && fileClipboard?.slots) folderActions.unshift({id: 'disk-folder-paste', label: 'Paste'});
   if (!count) return folderActions;
-  const writable = canWrite();
   const hasDestination = volumes.some(item => item.writable !== false);
-  const entry = count === 1 && manager.entries.find(item => manager.selected.has(item.name));
-  if (manager.location.volume === virtualDrive && !manager.location.path.length) {
+  const entry = count === 1 && entries[0];
+  if (volume === virtualDrive && !path.length) {
     return entry ? [{id: 'open-partition', label: 'Open Partition'}] : [];
   }
   const mediaType = viewType(entry);
@@ -284,14 +369,14 @@ function availableActions() {
           entry.size % 65536 === 0 : entry.size === editableDiskSizes[format];
         const editable = writable && !inDnp && supportedSize;
         actions.push({id: 'disk-directory', label: editable ? 'Disk Editor' : 'View Directory'});
-        if (editable && canPasteIntoDisk(manager.location, entry.name)) {
+        if (editable && canPasteIntoDisk(location, entry.name)) {
           actions.push({id: 'disk-image-paste', label: 'Paste into Disk Image'});
         }
       }
     }
   }
   const general = fileActions.filter(action => (!action.live || liveMode) && (!action.single || count === 1) &&
-    (!action.filesOnly || manager.entries.every(item => !item.directory || !manager.selected.has(item.name))) &&
+    (!action.filesOnly || view.entries.every(item => !item.directory || !view.selected.has(view.entryKey(item)))) &&
     (!action.viewable || mediaType) && (!action.nonTextOnly || !text) && (!action.writesHere || writable) &&
     (!action.needsDestination || hasDestination));
   if (text) {
@@ -302,6 +387,7 @@ function availableActions() {
       general.splice(general.findIndex(item => item.id === 'rename') + 1, 0, action);
     }
   }
+  if (filenameSearch.scan && entry) actions.push({id: 'open-containing-folder', label: 'Open Containing Folder'});
   return actions.concat(general, folderActions);
 }
 
@@ -347,13 +433,15 @@ function openActions(invoker, x, y, actions = availableActions()) {
 }
 
 function updateControls() {
-  const count = manager.selected.size;
-  const total = manager.entries.length;
-  const shown = manager.query || manager.fileType ? manager.ordered.length : total;
+  const view = visibleManager();
+  const count = view.selected.size;
+  const total = view.entries.length;
+  const shown = view.query || view.fileType ? view.ordered.length : total;
   $('count').textContent = `${shown === total ? total : shown + ' of ' + total} ${total === 1 ? 'item' : 'items'} · ${count} selected`;
-  search.disabled = typeFilter.disabled = busy || !manager.location;
+  search.disabled = typeFilter.disabled = clearSearch.disabled = busy || !manager.location;
+  clearSearch.hidden = !search.value;
   $('parent').disabled = busy || !manager.location?.path.length;
-  const writable = canWrite();
+  const writable = !filenameSearch.scan && canWrite();
   $('upload-hint').hidden = $('upload').disabled = busy || !writable;
   $('refresh').disabled = busy;
   document.querySelector('[data-action="mkdir"]').disabled = busy || !writable;
@@ -385,7 +473,7 @@ function updateControls() {
   for (const node of query('#path button, [data-sort]')) node.disabled = busy;
   for (const row of $('entries').rows) {
     if (!row.dataset.name) continue;
-    const selected = manager.selected.has(row.dataset.name);
+    const selected = view.selected.has(rowKey(row));
     row.classList.toggle('selected', selected);
     row.setAttribute('aria-selected', String(selected));
   }
@@ -401,6 +489,17 @@ function renderVolumes() {
     return new Option(item.label + (item.writable === false ? readOnly : ''), item.id);
   }));
   volumeSelect.value = manager.location?.volume ?? '';
+}
+
+function syncFileTypes(view) {
+  if (filterEntries === view.entries) return;
+  const types = new Set(view.entries.map(entry => typeOf(entry).label));
+  if (view === filenameSearch.results && view.fileType) types.add(view.fileType);
+  const labels = [...types].sort();
+  typeFilter.replaceChildren(new Option('All File Types', ''), ...labels.map(label => new Option(label)));
+  view.filter(view.query, labels.includes(view.fileType) ? view.fileType : '');
+  typeFilter.value = view.fileType;
+  filterEntries = view.entries;
 }
 
 function render() {
@@ -420,19 +519,21 @@ function render() {
       const current = element('span', name);
       current.setAttribute('aria-current', 'location');
       crumbNodes.push(current);
-    } else crumbNodes.push(button(name, () => changeFolder(volume, path.slice(0, index))));
+    } else {
+      const crumb = button(name, () => changeFolder(volume, path.slice(0, index)));
+      crumb.classList.add('ui-center-content');
+      crumbNodes.push(crumb);
+    }
   });
   const breadcrumb = $('path');
   breadcrumb.replaceChildren(...crumbNodes);
   breadcrumb.scrollLeft = breadcrumb.scrollWidth;
-  if (renderedLocation !== manager.location) { search.value = manager.query; listing.scrollTop = 0; }
-  if (filterEntries !== manager.entries) {
-    const labels = [...new Set(manager.entries.map(entry => typeOf(entry).label))].sort();
-    typeFilter.replaceChildren(new Option('All File Types', ''), ...labels.map(label => new Option(label)));
-    if (!labels.includes(manager.fileType)) manager.fileType = '';
-    typeFilter.value = manager.fileType;
-    filterEntries = manager.entries;
+  if (renderedLocation !== manager.location) {
+    clearFilenameSearch();
+    if (search.value !== manager.query) search.value = manager.query;
+    listing.scrollTop = 0;
   }
+  if (!filenameSearch.scan?.running) syncFileTypes(visibleManager());
   const capacity = volumes.find(item => item.id === volume);
   $('free-space').textContent = Number.isSafeInteger(capacity.freeBytes) && Number.isSafeInteger(capacity.totalBytes) &&
     capacity.freeBytes >= 0 && capacity.totalBytes >= capacity.freeBytes ?
@@ -445,7 +546,8 @@ function render() {
 }
 
 function renderEntries() {
-  const {key, direction} = manager.order;
+  const view = visibleManager();
+  const {key, direction} = view.order;
   for (const sort of query('[data-sort]')) {
     const header = sort.closest('th');
     const active = sort.dataset.sort === key;
@@ -453,13 +555,14 @@ function renderEntries() {
     else header.removeAttribute('aria-sort');
     sort.lastElementChild.textContent = active ? (direction === 1 ? '▴' : '▾') : '';
   }
-  renderWindow(manager.ordered, true);
+  renderWindow(view.ordered, true);
   if (!windowRows.length) {
     const row = $('entries').insertRow();
     const cell = row.insertCell();
-    cell.colSpan = 4;
+    cell.colSpan = filenameSearch.scan ? 5 : 4;
     cell.className = 'empty';
-    cell.textContent = manager.entries.length ? 'No files match your search or filter.' :
+    cell.textContent = filenameSearch.scan?.running ? 'Searching this folder and its subfolders…' :
+      filenameSearch.scan || view.entries.length ? 'No files match your search or filter.' :
       'This folder is empty. Upload files or create a folder.';
   }
   updateControls();
@@ -475,14 +578,15 @@ function renderWindow(visible, force = false) {
   const start = virtual ? Math.max(0, Math.floor(listing.scrollTop / height) - 12) : 0;
   const end = virtual ? Math.min(visible.length, start + Math.ceil(listing.clientHeight / height) + 26) : visible.length;
   if (!force && start === windowStart && end === windowEnd && visible === windowRows) return;
-  const focus = document.activeElement?.closest('#entries tr[data-name]')?.dataset.name;
+  const activeRow = document.activeElement?.closest('#entries tr[data-name]');
+  const focus = activeRow && rowKey(activeRow);
   const fragment = document.createDocumentFragment();
   function spacer(count) {
     if (!count) return;
     const row = element('tr', undefined, 'virtual-spacer');
     row.setAttribute('aria-hidden', 'true');
     const cell = element('td');
-    cell.colSpan = 4;
+    cell.colSpan = filenameSearch.scan ? 5 : 4;
     cell.style.height = count * height + 'px';
     row.append(cell);
     fragment.append(row);
@@ -495,13 +599,21 @@ function renderWindow(visible, force = false) {
   else listing.querySelector('table').removeAttribute('aria-rowcount');
   spacer(start);
   for (let index = start; index < end; index++) {
-    const row = entryRow(visible[index]);
+    const entry = visible[index];
+    const row = entryRow(entry);
+    if (filenameSearch.scan) {
+      row.dataset.searchKey = filenameSearch.results.entryKey(entry);
+      const path = searchPathLabel(entry.searchPath);
+      const cell = element('td', path, 'filename-search-path-cell');
+      cell.title = path;
+      row.append(cell);
+    }
     if (virtual) row.setAttribute('aria-rowindex', index + 2);
     fragment.append(row);
   }
   spacer(visible.length - end);
   $('entries').replaceChildren(fragment);
-  if (focus) ([...$('entries').rows].find(row => row.dataset.name === focus) ?? listing).focus({preventScroll: true});
+  if (focus) ([...$('entries').rows].find(row => rowKey(row) === focus) ?? listing).focus({preventScroll: true});
   if (!force) updateControls();
 }
 
@@ -709,9 +821,18 @@ function nameDialog(rename, name) {
   });
 }
 
-async function destinationDialog(action, count, allowClipboard = false) {
-  const candidates = volumes.filter(item => item.writable !== false);
-  let destination = {volume: canWrite() ? manager.location.volume : candidates[0].id, path: []};
+function framedSelect(control) {
+  const frame = element('span', undefined, 'ui-select');
+  frame.append(control);
+  return frame;
+}
+
+async function printerDirectoryDialog(start, available) {
+  const candidates = available.filter(item => item.writable !== false && item.id !== virtualDrive);
+  if (!candidates.length) throw new Error('No writable storage volumes are available.');
+  const preferred = start ?? (canWrite() ? {volume: manager.location.volume, path: []} : null);
+  let destination = candidates.some(item => item.id === preferred?.volume) ?
+    preferred : {volume: candidates[0].id, path: []};
   const volume = element('select');
   for (const entry of candidates) volume.add(new Option(entry.label, entry.id));
   volume.value = destination.volume;
@@ -719,7 +840,6 @@ async function destinationDialog(action, count, allowClipboard = false) {
   folder.setAttribute('aria-label', 'Open a destination folder');
   const path = element('p', undefined, 'destination-path');
   const up = button('Parent Folder', () => navigate(destination.volume, destination.path.slice(0, -1)));
-  up.classList.add('destination-parent');
   let request = 0;
   async function navigate(id, segments) {
     const active = ++request;
@@ -736,13 +856,13 @@ async function destinationDialog(action, count, allowClipboard = false) {
       if (active !== request || !dialog.dialog.open) return;
       destination = next;
       const names = segments.map((name, index) => index === 0 ? partitionLabel(id, name) : name);
-      path.textContent = [volumes.find(entry => entry.id === id).label, ...names].join(' / ');
+      path.textContent = [candidates.find(entry => entry.id === id).label, ...names].join(' / ');
       folder.replaceChildren(new Option('Choose a subfolder…', ''));
-      for (const entry of entries.filter(entry => entry.directory || entry.browseDnp))
+      for (const entry of entries.filter(entry => entry.directory))
         folder.add(new Option(entry.displayName ?? entry.name, entry.name));
       folder.disabled = folder.options.length === 1;
       up.disabled = !segments.length;
-      dialog.accept.disabled = !canWrite(id, segments);
+      dialog.accept.disabled = false;
     } catch (error) {
       if (active !== request || !dialog.dialog.open) return;
       path.textContent = '';
@@ -759,17 +879,16 @@ async function destinationDialog(action, count, allowClipboard = false) {
   folder.addEventListener('change', () => {
     if (folder.value) navigate(destination.volume, [...destination.path, folder.value]);
   });
-  const clipboard = allowClipboard ? element('button', 'Copy for Paste') : undefined;
-  if (clipboard) {
-    clipboard.type = 'submit';
-    clipboard.value = 'clipboard';
-  }
   const result = dialog.show({
-    title: action + ' Items', note: `Choose a destination for ${count} selected ${count === 1 ? 'item' : 'items'}.`,
-    accept: action + ' Here', fields: [labelField('Storage Volume', volume), path, folder, up],
-    alternate: clipboard, value: selection => selection === 'clipboard' ? {clipboard: true} : destination
+    title: 'Printer Output Directory',
+    note: 'Choose an existing output folder.',
+    accept: 'Use This Folder',
+    fields: [labelField('Storage Volume', framedSelect(volume)), path, framedSelect(folder)],
+    actionContent: up,
+    actionsClass: 'ui-equal-actions',
+    value: () => destination
   });
-  void navigate(destination.volume, []);
+  void navigate(destination.volume, destination.path);
   return result;
 }
 
@@ -1076,13 +1195,23 @@ function saveDownload(data, name, host = document.body) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+async function refreshActionLocation(location) {
+  if (!filenameSearch.scan || JSON.stringify(location.path) === JSON.stringify(manager.location.path)) {
+    await manager.refresh();
+  }
+  if (filenameSearch.scan) filterFiles(true);
+}
+
 async function runAction(action) {
   if (busy || dialog.active || (action === 'mkdir' ? !canWrite() :
     !availableActions().some(item => item.id === action))) return;
-  const names = [...manager.selected];
-  const location = manager.location;
+  const {entries, names, location} = selectionContext();
+  if (action === 'open-containing-folder') {
+    const [name] = names;
+    return changeFolder(location.volume, location.path, () => manager.select(name));
+  }
   if (action === 'open-partition') {
-    openFolder(manager.entries.find(entry => entry.name === names[0]));
+    openFolder(entries[0]);
     return;
   }
   const runner = runnerActions[action];
@@ -1095,7 +1224,7 @@ async function runAction(action) {
     return;
   }
   if (action === 'properties') {
-    const entry = manager.entries.find(item => item.name === names[0]);
+    const entry = entries[0];
     return task(async () => {
       const info = (await backend.list(location)).find(item => item.name === entry.name);
       if (!info) throw new Error('The selected file is no longer available.');
@@ -1126,7 +1255,7 @@ async function runAction(action) {
     }, {message: 'Loading file properties'});
   }
   if (action === 'browse-zip') {
-    const entry = manager.entries.find(item => item.name === names[0]);
+    const entry = entries[0];
     const invoker = document.activeElement;
     return task(async () => {
       if (entry.size > 256 * 1024 * 1024) throw new Error('ZIP browsing supports archives up to 256 MB.');
@@ -1151,17 +1280,17 @@ async function runAction(action) {
   }
   if (action === 'view') {
     const invoker = document.activeElement;
-    const type = viewType(manager.entries.find(entry => entry.name === names[0]));
+    const type = viewType(entries[0]);
     return task(async () => {
       const {data, name} = await backend.download(location, names, progress);
       if (!data) throw new Error('The selected file could not be opened.');
-      const editor = type === 'text/plain' && liveMode && canWrite(location.volume) ? textEditing(location, data) : undefined;
+      const editor = type === 'text/plain' && liveMode && canWrite(location.volume, location.path) ? textEditing(location, data) : undefined;
       if (await showFileViewer(viewer, name, type, data, invoker, editor)) rememberRecent(location, names[0]);
     }, {message: 'Opening file'});
   }
   const mutate = (message, work) => task(async () => {
     await work();
-    await manager.refresh();
+    await refreshActionLocation(location);
   }, {redraw: true, message});
   if (action === 'disk-folder-paste') {
     const source = fileClipboard;
@@ -1186,7 +1315,7 @@ async function runAction(action) {
     if (rename && names.length !== 1) return;
     const name = await nameDialog(rename, rename ? names[0] : '');
     if (name === null) return;
-    const selected = manager.entries.find(entry => entry.name === names[0]);
+    const selected = entries[0];
     const replacements = rename && name !== names[0] ?
       await confirmReplacements(location, [{name, directory: selected.directory}], 'The renamed file will replace the existing file.') : {};
     if (!replacements) return;
@@ -1204,29 +1333,55 @@ async function runAction(action) {
     if (accepted) await mutate('Deleting files', () => backend.remove(location, names));
   } else if (action === 'copy' || action === 'move') {
     const move = action === 'move';
-    const filesOnly = manager.entries.every(entry => !manager.selected.has(entry.name) || !entry.directory);
-    const dest = await destinationDialog(move ? 'Move' : 'Copy', names.length, liveMode && !move && filesOnly);
-    if (!dest) return;
-    if (dest.clipboard) {
-      fileClipboard = {location, names};
-      feedback(`${names.length} ${names.length === 1 ? 'file' : 'files'} ready to paste into a disk image.`);
+    let sourceFiles = manager.entries;
+    if (filenameSearch.scan) {
+      sourceFiles = undefined;
+      await task(async () => { sourceFiles = await backend.list(location); }, {message: 'Reading source directory'});
+      if (!sourceFiles) return;
+    }
+    let changed = false;
+    const result = await transferPanes({dialog, backend, source: location, sourceFiles, sourceOrder: manager.order,
+      selection: names, volumes: volumes.filter(item => item.writable !== false),
+      move, allowClipboard: liveMode && !move, canWrite, entryRow,
+      async transfer({destination, names: selectedNames, entries, reportProgress, onStart}) {
+        let error = '';
+        const replacements = await confirmReplacements(destination, entries,
+          'The selected files will replace the listed files.', message => { error = message; });
+        if (!replacements) return {completed: false, attempted: false, error};
+        let attempted = false;
+        let completed = false;
+        await task(async () => {
+          attempted = true;
+          changed = true;
+          onStart();
+          await backend.transfer(location, selectedNames, destination, move, reportProgress, replacements);
+          completed = true;
+        }, {onError: message => { error = message; }});
+        return {attempted, completed, error};
+      },
+      async refreshSource() {
+        if (filenameSearch.scan) return backend.list(location);
+        await manager.refresh();
+        render();
+        return manager.entries;
+      },
+      pathLabel: ({volume, path}) => [volumes.find(item => item.id === volume)?.label ?? volume,
+        ...path.map((name, index) => index === 0 ? partitionLabel(volume, name) : name)].join(' / ')});
+    if (changed && filenameSearch.scan) await task(async () => {
+      await manager.refresh();
+      filterFiles(true);
+    });
+    if (result?.clipboard) {
+      fileClipboard = {location, names: result.names};
+      feedback(`${result.names.length} ${result.names.length === 1 ? 'file' : 'files'} ready to paste into a disk image.`);
       updateControls();
-      return;
     }
-    if (liveMode && dest.volume === location.volume && JSON.stringify(dest.path) === JSON.stringify(location.path)) {
-      feedback('Choose a different destination folder.', true);
-      return;
-    }
-    const replacements = await confirmReplacements(dest, manager.entries.filter(entry => names.includes(entry.name)),
-      'The selected files will replace the listed files.');
-    if (replacements) await mutate(move ? 'Moving files' : 'Copying files',
-      () => backend.transfer(location, names, dest, move, progress, replacements));
   } else if (action === 'duplicate') {
     await task(async () => {
       try {
         await backend.duplicate(location, names, progress);
       } finally {
-        await manager.refresh();
+        await refreshActionLocation(location);
         render();
       }
     }, {message: 'Duplicating files'});
@@ -1267,7 +1422,7 @@ async function runAction(action) {
 }
 
 async function upload(files) {
-  if (!files.length || dialog.active || busy) return;
+  if (!files.length || dialog.active || busy || filenameSearch.scan) return;
   if (!canWrite()) {
     feedback('Select a writable volume before uploading files.', true);
     return;
@@ -1286,6 +1441,7 @@ $('parent').addEventListener('click', () => {
   if (path.length) changeFolder(volume, path.slice(0, -1));
 });
 function clearStorageListing() {
+  clearFilenameSearch();
   manager.location = null;
   manager.entries = [];
   manager.selectAll(false);
@@ -1325,7 +1481,7 @@ async function refreshStorage() {
 }
 
 async function discoverChanges() {
-  if (busy || dialog.active || viewer.open || discovering || document.hidden || $('files-page').hidden) return;
+  if (busy || dialog.active || viewer.open || filenameSearch.scan?.running || $('transfer-operation')?.open || discovering || document.hidden || $('files-page').hidden) return;
   discovering = true;
   let available;
   try {
@@ -1337,7 +1493,7 @@ async function discoverChanges() {
   } finally {
     discovering = false;
   }
-  if (busy || dialog.active || viewer.open || $('files-page').hidden || document.hidden) return;
+  if (busy || dialog.active || viewer.open || $('transfer-operation')?.open || $('files-page').hidden || document.hidden) return;
   if (available.length !== volumes.length || available.some((item, index) =>
     item.id !== volumes[index].id || item.label !== volumes[index].label || item.writable !== volumes[index].writable ||
     JSON.stringify(item.partitions) !== JSON.stringify(volumes[index].partitions))) {
@@ -1349,7 +1505,14 @@ async function discoverChanges() {
   }
 }
 
-$('refresh').addEventListener('click', () => task(refreshStorage, {redraw: true, directory: true}));
+$('refresh').addEventListener('click', () => {
+  if (filenameSearch.scan) filterFiles(true);
+  else void task(refreshStorage, {redraw: true, directory: true});
+});
+$('filename-search-progress').querySelector('button').addEventListener('click', () => {
+  filenameSearch.cancel();
+  search.focus({preventScroll: true});
+});
 volumeSelect.addEventListener('change', () => changeFolder(volumeSelect.value, []));
 async function chooseFavorite(choice) {
   if (busy || dialog.active) return;
@@ -1406,7 +1569,7 @@ function bindLocationMenu(menu, toggle, renderMenu) {
 bindLocationMenu(favoritesMenu, favoritesToggle, renderFavorites);
 bindLocationMenu(recentMenu, recentToggle, renderRecentFiles);
 for (const node of query('[data-sort]')) node.addEventListener('click', () => {
-  manager.sort(node.dataset.sort);
+  visibleManager().sort(node.dataset.sort);
   renderEntries();
 });
 document.querySelector('[data-action="mkdir"]').addEventListener('click', () => runAction('mkdir'));
@@ -1445,21 +1608,16 @@ $('upload-input').addEventListener('change', event => {
   event.target.value = '';
   void upload(files);
 });
-for (const control of [search, typeFilter]) control.addEventListener('input', () => {
-  closeActions();
-  manager.filter(search.value, typeFilter.value);
-  listing.scrollTop = 0;
-  renderEntries();
-});
+for (const control of [search, typeFilter]) control.addEventListener('input', () => filterFiles());
 
 const browser = $('browser');
 function openFolder(entry) {
   const {volume, path} = manager.location;
-  void changeFolder(volume, [...path, entry.name],
+  void changeFolder(volume, [...(entry.searchPath ?? path), entry.name],
     entry.browseDnp ? () => rememberRecent({volume, path}, entry.name) : undefined);
 }
 function selectRow(row, event) {
-  manager.select(row.dataset.name, {toggle: event.ctrlKey || event.metaKey, range: event.shiftKey});
+  visibleManager().select(rowKey(row), filenameSearch.scan ? {} : {toggle: event.ctrlKey || event.metaKey, range: event.shiftKey});
   updateControls();
 }
 listing.addEventListener('click', event => {
@@ -1470,7 +1628,7 @@ listing.addEventListener('click', event => {
     selectRow(row, event);
   } else {
     listing.focus({preventScroll: true});
-    manager.selectAll(false);
+    visibleManager().selectAll(false);
     updateControls();
   }
 });
@@ -1479,7 +1637,7 @@ listing.addEventListener('dblclick', event => {
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const row = event.target.closest('tr[data-name]');
   if (!row) return;
-  const entry = manager.entries.find(item => item.name === row.dataset.name);
+  const entry = visibleManager().entries.find(item => visibleManager().entryKey(item) === rowKey(row));
   if (!entry) return;
   if (entry.browseDnp) {
     openFolder(entry);
@@ -1508,8 +1666,8 @@ listing.addEventListener('contextmenu', event => {
     return;
   }
   event.preventDefault();
-  if (!manager.selected.has(row.dataset.name)) {
-    manager.select(row.dataset.name);
+  if (!visibleManager().selected.has(rowKey(row))) {
+    visibleManager().select(rowKey(row));
     updateControls();
   }
   row.focus({preventScroll: true});
@@ -1537,7 +1695,7 @@ listing.addEventListener('keydown', event => {
     void runAction('disk-folder-paste');
   } else if (event.key === 'Enter' && row) {
     event.preventDefault();
-    const entry = manager.entries.find(item => item.name === row.dataset.name);
+    const entry = visibleManager().entries.find(item => visibleManager().entryKey(item) === rowKey(row));
     if (entry?.directory) openFolder(entry);
   } else if (event.key === ' ' && row) {
     event.preventDefault();
@@ -1545,20 +1703,20 @@ listing.addEventListener('keydown', event => {
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
     const step = event.key === 'ArrowDown' ? 1 : -1;
-    const at = row ? windowRows.findIndex(entry => entry.name === row.dataset.name) + step : 0;
+    const at = row ? windowRows.findIndex(entry => visibleManager().entryKey(entry) === rowKey(row)) + step : 0;
     if (at < 0 || at >= windowRows.length) return;
     if (at < windowStart || at >= windowEnd) {
       listing.scrollTop = at * rowHeight();
       renderWindow(windowRows);
     }
-    [...$('entries').rows].find(item => item.dataset.name === windowRows[at].name)?.focus();
+    [...$('entries').rows].find(item => rowKey(item) === visibleManager().entryKey(windowRows[at]))?.focus();
   }
 });
 $('files-page').addEventListener('keydown', event => {
   if (busy || dialog.active || !(event.ctrlKey || event.metaKey) || event.altKey ||
       event.key.toLowerCase() !== 'a' || event.target.matches('input, textarea, [contenteditable]')) return;
   event.preventDefault();
-  manager.selectAll(true);
+  if (!filenameSearch.scan) manager.selectAll(true);
   updateControls();
 });
 
@@ -1622,7 +1780,16 @@ async function loadConnectionSettings() {
 }
 
 const filters = element('div', undefined, 'file-filters');
-filters.append(search, typeFilter);
+const searchLabel = element('label', 'Search for Filename:');
+searchLabel.htmlFor = search.id;
+const searchField = element('div', undefined, 'ui-labeled-field ui-input-frame filename-search');
+clearSearch.addEventListener('click', () => {
+  search.value = '';
+  search.focus({preventScroll: true});
+  filterFiles();
+});
+searchField.append(searchLabel, search, clearSearch);
+filters.append(searchField, framedSelect(typeFilter));
 document.querySelector('#browser .pathbar').append(filters);
 $('connection-detail').hidden = true;
 if (liveMode) {
@@ -1645,7 +1812,7 @@ about.addEventListener('click', () => {
   if (busy || dialog.active || !aboutPage.hidden) return;
   closeActions();
   document.querySelector('.sidebar nav [aria-current]')?.removeAttribute('aria-current');
-  for (const id of ['files-page', 'drives-page', 'settings-page']) $(id).hidden = true;
+  for (const id of ['files-page', 'drives-page', 'settings-page', 'printer-page']) $(id).hidden = true;
   about.setAttribute('aria-current', 'page');
   aboutPage.hidden = false;
 });
@@ -1661,6 +1828,22 @@ if (liveMode) {
   const page = $('drives-page');
   const settings = document.querySelector('[data-page="settings"]');
   const settingsPage = $('settings-page');
+  const printerNav = document.querySelector('[data-page="printer"]');
+  const printerPage = $('printer-page');
+  function hidePrinter() {
+    printerNav.removeAttribute('aria-current');
+    printerPage.hidden = true;
+  }
+  printerNav.hidden = false;
+  printerNav.addEventListener('click', () => {
+    if (busy || dialog.active || !printerPage.hidden) return;
+    closeActions();
+    document.querySelector('.sidebar nav [aria-current]')?.removeAttribute('aria-current');
+    for (const id of ['files-page', 'drives-page', 'settings-page', 'about-page']) $(id).hidden = true;
+    printerNav.setAttribute('aria-current', 'page');
+    printerPage.hidden = false;
+    void printer.refresh();
+  });
   const reuPage = $('reu-page');
   const reuPanel = createReuPanel({page: reuPage, backend, showActivity});
   const panel = createDrivePanel({page, backend, dialog, element, button, label: labelField, showActivity, rememberRecent,
@@ -1675,7 +1858,7 @@ if (liveMode) {
   function updateRomActivation() {
     for (const [mode, {activate}] of romPanels) {
       const active = mode === activeRomMode;
-      activate.toggleAttribute('data-active', active);
+      activate.classList.toggle('ui-confirmed-button', active);
       activate.firstElementChild.textContent = active ? 'Active ROM Set' : 'Use This ROM Set';
       activate.disabled = active || romSwitching || romListLoading || !romSelections?.[mode];
     }
@@ -1701,8 +1884,15 @@ if (liveMode) {
       romReading = false;
     }
   }
+  function setRomSaved(button, saved = false) {
+    button.textContent = saved ? 'SAVED' : 'Save ROM Set';
+    button.classList.toggle('ui-confirmed-button', saved);
+  }
   function renderRomSelection(mode, selection, options) {
     const {kernal, drives, save} = romPanels.get(mode);
+    if (kernal.value !== selection.kernal || romModels.some(model => drives[model].value !== selection.drives[model])) {
+      setRomSaved(save);
+    }
     function fill(select, values, current) {
       select.replaceChildren(...values.map(value => new Option(value || 'Built-in Standard', value)));
       if (!values.includes(current)) select.add(new Option(`${current} (unavailable)`, current));
@@ -1768,8 +1958,13 @@ if (liveMode) {
     const drives = Object.fromEntries(romModels.map(model => [model, element('select')]));
     save.before(labelField('KERNAL ROM', kernal));
     for (const model of romModels) driveRow.append(labelField(model + ' ROM', drives[model]));
+    let editRevision = 0;
     for (const select of [kernal, ...Object.values(drives)]) {
-      select.addEventListener('change', () => { select.title = select.selectedOptions[0]?.text ?? ''; });
+      select.addEventListener('change', () => {
+        select.title = select.selectedOptions[0]?.text ?? '';
+        editRevision++;
+        setRomSaved(save);
+      });
     }
     form.append(status);
     romPanels.set(mode, {kernal, drives, save, activate, status});
@@ -1779,16 +1974,18 @@ if (liveMode) {
       event.preventDefault();
       if (save.disabled || busy || romSwitching) return;
       save.disabled = true;
+      setRomSaved(save);
       status.textContent = '';
+      const submittedRevision = editRevision;
       try {
         const selection = readRomForm(mode);
         const {selections, options} = await backend.request('rom-selection', {mode, selection});
         romSelections = selections;
         updateRomActivation();
-        renderRomSelection(mode, selections[mode], options);
-        status.textContent = 'ROM selection saved.';
-        status.dataset.error = 'false';
-        await refreshRom();
+        const unchanged = editRevision === submittedRevision;
+        renderRomSelection(mode, unchanged ? selections[mode] : readRomForm(mode), options);
+        setRomSaved(save, unchanged);
+        void refreshRom();
       } catch (error) {
         status.textContent = error.message;
         status.dataset.error = 'true';
@@ -1845,6 +2042,7 @@ if (liveMode) {
     if (busy || dialog.active || !page.hidden) return;
     closeActions();
     hideAbout();
+    hidePrinter();
     files.removeAttribute('aria-current');
     settings.removeAttribute('aria-current');
     settingsPage.hidden = true;
@@ -1854,7 +2052,8 @@ if (liveMode) {
     void panel.refresh();
   });
   files.addEventListener('click', () => {
-    if (page.hidden && settingsPage.hidden) return;
+    if (page.hidden && settingsPage.hidden && printerPage.hidden) return;
+    hidePrinter();
     settings.removeAttribute('aria-current');
     settingsPage.hidden = true;
     drives.removeAttribute('aria-current');
@@ -1865,12 +2064,14 @@ if (liveMode) {
   function showSettings() {
     closeActions();
     hideAbout();
+    hidePrinter();
     files.removeAttribute('aria-current');
     drives.removeAttribute('aria-current');
     settings.setAttribute('aria-current', 'page');
     $('files-page').hidden = true;
     page.hidden = true;
     settingsPage.hidden = false;
+    void joystick.refresh();
   }
 
   settings.addEventListener('click', () => {

@@ -50,8 +50,9 @@ export function formatSize(bytes) {
 }
 
 export class FileManager {
-  constructor(backend) {
+  constructor(backend, entryKey = entry => entry.name) {
     this.backend = backend;
+    this.entryKey = entryKey;
     this.location = null;
     this.entries = [];
     this.selected = new Set();
@@ -129,21 +130,22 @@ export class FileManager {
       this.sortedEntries = this.entries;
       this.sortedOrder = this.order;
     }
-    if (!this.query && !this.fileType) return this.sorted;
-    return this.sorted.filter(entry => (!this.query || entry.name.toLowerCase().includes(this.query)) &&
+    const query = this.query.trim().toLowerCase();
+    if (!query && !this.fileType) return this.sorted;
+    return this.sorted.filter(entry => (!query || entry.name.toLowerCase().includes(query)) &&
       (!this.fileType || typeOf(entry).label === this.fileType));
   }
 
   filter(query, type) {
-    this.query = query.trim().toLowerCase();
+    this.query = query;
     this.fileType = type;
-    const visible = new Set(this.ordered.map(entry => entry.name));
+    const visible = new Set(this.ordered.map(this.entryKey));
     for (const name of this.selected) if (!visible.has(name)) this.selected.delete(name);
     if (!visible.has(this.anchor)) this.anchor = null;
   }
 
   select(name, {toggle = false, range = false} = {}) {
-    const names = this.ordered.map(entry => entry.name);
+    const names = this.ordered.map(this.entryKey);
     if (!names.includes(name)) return;
     const anchorIndex = names.indexOf(this.anchor);
     if (range && anchorIndex >= 0) {
@@ -158,7 +160,7 @@ export class FileManager {
   }
 
   selectAll(enabled) {
-    this.selected = new Set(enabled ? this.ordered.map(entry => entry.name) : []);
+    this.selected = new Set(enabled ? this.ordered.map(this.entryKey) : []);
     this.anchor = null;
   }
 }

@@ -6,26 +6,37 @@ export class LiveFilesystem {
     this.status = status;
   }
 
-  result(payload) {
-    if (typeof payload.connected === 'boolean') this.status(payload.connected, Boolean(payload.error));
+  result(payload, reportConnection = true) {
+    if (reportConnection && typeof payload.connected === 'boolean') {
+      this.status(payload.connected, Boolean(payload.error), payload.deviceAddress);
+    }
     if (payload.error) throw new Error(payload.error);
     return payload.value;
   }
 
-  async request(command, args = {}, progress) {
+  async request(command, args = {}, progress, signal) {
+    // A printer API failure does not establish that the C64U is offline.
+    const reportConnection = !command.startsWith('printer-');
     let response;
     try {
       response = await fetch('api/' + command, {
-        method: 'POST', headers: {...headers, 'Content-Type': 'application/json'}, body: JSON.stringify(args)
+        method: 'POST', headers: {...headers, 'Content-Type': 'application/json'}, body: JSON.stringify(args), signal
       });
     } catch {
-      this.status(false, true);
+      signal?.throwIfAborted();
+      if (reportConnection) this.status(false, true);
       throw new Error('The local 64U Manager backend could not be reached.');
     }
     const type = response.headers.get('Content-Type');
-    if (type === 'application/json') return this.result(await response.json());
+    if (type === 'application/json') return this.result(await response.json(), reportConnection);
     if (type !== 'application/x-ndjson') {
-      this.status(false, true);
+      if (command === 'search-tree' && response.status === 404) {
+        throw new Error('Restart the local 64U Manager backend to use recursive search.');
+      }
+      if (reportConnection) this.status(false, true);
+      if (!reportConnection && response.status === 404) {
+        throw new Error('The running backend does not support Printer Manager. Restart the development server and refresh.');
+      }
       throw new Error('The local backend returned an unexpected response.');
     }
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -43,19 +54,20 @@ export class LiveFilesystem {
           if (item.progress) progress?.(...item.progress);
           else {
             complete = true;
-            return this.result(item);
+            return this.result(item, reportConnection);
           }
         }
       }
       throw new Error('The backend did not confirm completion. Refresh before retrying.');
     } finally {
-      if (!complete) this.status(false, true);
+      if (!complete && !signal?.aborted && reportConnection) this.status(false, true);
       await reader.cancel().catch(() => {});
     }
   }
 
   volumes() { return this.request('volumes'); }
   list(location) { return this.request('list', {location}); }
+  searchFolders(location, report, signal) { return this.request('search-tree', {location}, report, signal); }
   disk(action, location, name, options = {}) { return this.request(action, {location, name, ...options}); }
   runner(action, location, name) { return this.request(action, {location, name}); }
   mkdir(location, name) { return this.request('mkdir', {location, name}); }

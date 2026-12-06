@@ -36,7 +36,6 @@ export function createReuPanel({page, backend, showActivity}) {
     feedback.textContent = '';
     render();
     const message = field ? 'Updating REU' : 'Refreshing REU';
-    notificationArea.toggleAttribute('data-refreshing', !field);
     clearTimeout(noticeTimer);
     if (finishNotice) notificationArea.querySelector('span').textContent = message;
     else finishNotice = showActivity(message, notificationArea);

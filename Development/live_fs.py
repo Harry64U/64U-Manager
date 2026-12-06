@@ -182,6 +182,27 @@ class Storage:
                 self.dnp_roots.add(path.casefold())
         return path
 
+    def search_folders(self, location):
+        """Yield one batch per directory using the same FTP session for the full walk."""
+        if location == {'volume': VIRTUAL_DRIVE, 'path': []}:
+            roots = [{'volume': VIRTUAL_DRIVE, 'path': [name]} for name in self.partitions]
+        else:
+            roots = [location]
+        for root in roots:
+            pending = [(self.directory(root), root['path'])]
+            while pending:
+                directory, path = pending.pop()
+                files = []
+                for entry in self.listing(directory):
+                    if entry.directory:
+                        pending.append((directory + '/' + entry.name, [*path, entry.name]))
+                    else:
+                        item = asdict(entry)
+                        if root['volume'] == VIRTUAL_DRIVE and not self.in_dnp(directory) and entry.name.lower().endswith('.dnp'):
+                            item['browseDnp'] = True
+                        files.append(item)
+                yield path, files
+
     def selected(self, directory, names):
         if not isinstance(names, list) or not names:
             raise StorageError('Select at least one item.')

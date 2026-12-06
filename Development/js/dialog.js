@@ -10,7 +10,7 @@ export class OperationDialog {
     this.error = dialog.querySelector('#dialog-error');
   }
 
-  show({title, note, accept, acceptClass, destructive = false, fields = [], actionContent, alternate, choices = [], acceptDisabled = false, value = () => true}) {
+  show({title, note, accept, acceptClass, actionsClass, destructive = false, fields = [], actionContent, alternate, choices = [], acceptDisabled = false, value = () => true}) {
     this.active = true;
     this.title.textContent = title;
     this.note.textContent = note ?? "";
@@ -21,7 +21,9 @@ export class OperationDialog {
     this.accept.disabled = acceptDisabled;
     this.error.hidden = true;
     this.fields.replaceChildren(...fields);
-    if (actionContent) this.accept.parentElement.prepend(actionContent);
+    const actions = this.accept.parentElement;
+    if (actionsClass) actions.classList.add(actionsClass);
+    if (actionContent) actions.prepend(actionContent);
     const cancel = this.dialog.querySelector('[value="cancel"]');
     cancel.before(...choices);
     if (alternate) {
@@ -43,6 +45,7 @@ export class OperationDialog {
         if (acceptClass) this.accept.classList.remove(acceptClass);
         this.fields.replaceChildren();
         actionContent?.remove();
+        if (actionsClass) actions.classList.remove(actionsClass);
         this.active = false;
         resolve(response);
       }, {once: true});

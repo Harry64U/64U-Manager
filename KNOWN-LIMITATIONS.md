@@ -29,4 +29,4 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 ## REU and platform
 
 - Stock REST exposes REU enablement and configured memory size. Loading and saving plain REU images and managing GeoRAM mode remain factory-menu operations. 64U Manager applies REU settings for the current device session.
-- The Windows service installer targets Windows 10 and 11 x64. The owner previously verified the V1.0.2 Windows service installer on physical hardware. V1.0.3 Windows installation and Linux startup after a physical reboot still require owner qualification.
+- The Windows service installer targets Windows 10 and 11 x64. The owner previously verified the V1.0.2 Windows service installer on physical hardware. V1.0.4 Windows installation and Linux startup after a physical reboot still require owner qualification.
