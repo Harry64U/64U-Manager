@@ -939,8 +939,11 @@ button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-borde
 #settings-page #rom-list-tools #refresh-rom-list {
   inline-size: auto;
   justify-self: end;
-  margin-inline-end: -5px;
   white-space: nowrap;
+}
+#drives-page > .section-title > .drive-refresh { --header-button-offset: -3px; }
+:is(#drives-page > .section-title > .drive-refresh, #rom-list-tools > #refresh-rom-list) {
+  margin-inline-end: var(--header-button-offset, -5px);
 }
 @media (max-width: 880px) {
   #rom-list-tools { grid-template-columns: 1fr auto; }
