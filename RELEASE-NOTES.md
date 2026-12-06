@@ -8,7 +8,7 @@ Choose **Use This ROM Set** and confirm. 64U Manager applies the selected ROMs, 
 
 ## Redesigned Settings
 
-Settings now separates connection and REU controls from the two ROM panels. The REU status control displays **ON** or **OFF** and remains clickable. Memory Size and Refresh stay alongside it. The ROM switch includes a confirmation, a progress dialog, and recovery reporting if activation fails.
+Settings now separates connection and REU controls from the two ROM panels. The REU status control displays **ON** or **OFF** and remains clickable. Memory Size and Refresh stay alongside it. ROM activation includes a confirmation, a progress dialog, and recovery reporting if verification fails. Sidebar navigation and the Reset and Reboot confirmation dialogs also have updated styling.
 
 ## File Manager, Disk Editor, and PDF viewer
 
