@@ -30,3 +30,7 @@ These limits reflect the stock Commodore 64 Ultimate firmware used for qualifica
 
 - Stock REST exposes REU enablement and configured memory size. Loading and saving plain REU images and managing GeoRAM mode remain factory-menu operations. 64U Manager applies REU settings for the current device session.
 - The Windows service installer targets Windows 10 and 11 x64. The owner previously verified the V1.0.2 Windows service installer on physical hardware. V1.0.4 Windows installation and Linux startup after a physical reboot still require owner qualification.
+
+## Keyboard focus styling
+
+In V1.0.4, keyboard-focused buttons can show an accent outline outside the existing border. The next development version should use a single accent border and retain a clearly visible keyboard focus indicator.
