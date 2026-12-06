@@ -178,7 +178,7 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
     if (working || dialog.active || !canControlMachine()) return;
     const confirmed = await dialog.show({
       title: 'Reset C64',
-      note: 'Reset the C64U and end the running program\nMounted Disks and Cartridges are Preserved',
+      note: 'Reset the C64 and end the running program\nMounted Disks and Cartridges are Preserved',
       accept: 'Reset C64', acceptClass: 'reset-confirmation', destructive: true
     });
     if (confirmed) await update(() => backend.request('machine-reset', {confirmed: true}), 'Resetting C64', true);
@@ -190,7 +190,7 @@ export function createDrivePanel({page, backend, dialog, element, button, label,
     eject.value = 'eject-and-reboot';
     const options = await dialog.show({
       title: 'Reboot C64',
-      note: 'Reboot the C64U and Remove any Active Cartridge',
+      note: 'Reboot the C64 and Remove any Active Cartridge',
       accept: 'Reboot Only', acceptClass: 'reboot-confirmation', destructive: true,
       alternate: eject, value: selection => ({confirmed: true, ejectFloppies: selection === eject.value})
     });
