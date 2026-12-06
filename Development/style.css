@@ -398,8 +398,14 @@ body:has(#files-page:not([hidden])) #dialog-fields input { background: #000; }
 }
 button.destructive:not(:disabled) { --ui-border-color: var(--danger); }
 button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-border); }
-#operation:has(.reboot-eject) { width: min(480px, calc(100% - 30px)); }
-.dialog-actions:has(.reboot-eject) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#operation:has(:is(.reset-confirmation, .reboot-eject)) { width: min(480px, calc(100% - 30px)); }
+#operation:has(.reset-confirmation) #dialog-note { white-space: pre-line; }
+.dialog-actions:has(:is(.reset-confirmation, .reboot-eject)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dialog-actions .reset-confirmation { grid-area: 1 / 1; }
+.dialog-actions:has(.reset-confirmation) [value="cancel"] { grid-area: 1 / 2; }
 .dialog-actions .reboot-eject { grid-column: 1 / -1; white-space: normal; }
 #operation .dialog-actions:has(:is(.reset-confirmation, .reboot-confirmation)) [value="cancel"] { color: #50B84B; }
 #operation :is(.reset-confirmation, .reboot-confirmation) { background: #000; }
