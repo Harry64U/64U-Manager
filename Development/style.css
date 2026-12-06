@@ -58,10 +58,11 @@ button:disabled { cursor: default; }
 .sidebar nav button:enabled { color: var(--page-accent, var(--heading-color)); }
 .sidebar nav button span { color: inherit; width: 20px; text-align: center; }
 .sidebar nav [aria-current] { --ui-border-color: var(--page-accent, var(--heading-color)); font-weight: 700; }
-.sidebar nav button:not([aria-current]):hover:enabled { --ui-border-color: var(--control-line); }
+.sidebar nav button:not([aria-current]):enabled { --ui-border-color: #fff; }
+.sidebar nav button:hover:enabled { --ui-border-color: var(--page-accent, var(--heading-color)); }
 .sidebar-footer { margin-top: auto; }
-.drive-reset, .reset-confirmation, .reboot-confirmation, .rom-confirmation { --machine-action-color: #D66A32; }
-.drive-reboot,
+.drive-reset, .reset-confirmation, .rom-confirmation { --machine-action-color: #D66A32; }
+.drive-reboot, .reboot-confirmation,
 #operation .dialog-actions:has([value="skip"]) { --machine-action-color: #BD0204; }
 .sidebar-footer :is(.drive-reset, .drive-reboot) {
   justify-content: center;
