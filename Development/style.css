@@ -398,7 +398,10 @@ body:has(#files-page:not([hidden])) #dialog-fields input { background: #000; }
 }
 button.destructive:not(:disabled) { --ui-border-color: var(--danger); }
 button.destructive:hover:not(:disabled) { --ui-border-color: var(--warning-border); }
-#operation:has(:is(.reset-confirmation, .reboot-eject)) { width: min(480px, calc(100% - 30px)); }
+#operation:has(:is(.reset-confirmation, .reboot-eject)) {
+  width: min(480px, calc(100% - 30px));
+  text-align: center;
+}
 #operation:has(.reset-confirmation) #dialog-note { white-space: pre-line; }
 .dialog-actions:has(:is(.reset-confirmation, .reboot-eject)) {
   display: grid;
