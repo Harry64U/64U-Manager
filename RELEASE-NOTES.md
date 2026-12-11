@@ -16,3 +16,7 @@ See [installation and upgrade instructions](INSTALL.md), [known limitations](KNO
 The approved silver-and-blue artwork appears in the sidebar, About dialog, browser favicon, Linux launcher, Windows icons and repository README. The sidebar and About display the transparent artwork at 90% brightness. The screenshots and downloadable packages have been refreshed. The version remains 1.1.0, with no application functionality changes.
 
 The Windows installer passed integrity and package-content checks. Native Windows installation and launch testing remain outstanding.
+
+### Compact icons
+
+The browser favicons and desktop and Windows installer icons now use the silver 64U lettering and blue divider on transparent square canvases. Firefox receives separate 16px and 32px browser icons. The full sidebar and About logos still display at 90% brightness.

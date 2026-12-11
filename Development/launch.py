@@ -75,7 +75,7 @@ def desktop_file():
 
     template = (ROOT.parent / '64u-manager.desktop.in').read_text(encoding='utf-8')
     return template.format(exec_command=f'{exec_argument(sys.executable)} {exec_argument(ROOT / "launch.py")}',
-                           icon_path=ROOT / 'icons' / '64u-manager-logo.png')
+                           icon_path=ROOT / 'icons' / '64u-manager-desktop.png')
 
 
 def install():
