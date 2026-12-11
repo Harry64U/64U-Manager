@@ -6,7 +6,7 @@ The project owner applies [CC0 1.0 Universal](LICENSE) to the original project-o
 
 ## Artwork and development
 
-The v1.1.0 branding revision uses two approved 64U Manager logo files supplied by the project owner. The README uses the black-background original. The sidebar, About dialog and Linux launcher use the transparent original cropped to its visible bounds. The favicon and Windows executable icons use proportional reductions on transparent square canvases. The approved originals are `64UM_Logo.png` (SHA-256 `db021977fa7043ec2a37fd021291d23217f2fb537e33b1807144d3dddeb47749`) and `64UM_Logo_TB.png` (SHA-256 `f7dc30001a3640725ea2bee152a36c221598e5af879837caca808cf50342d56f`). The archived showcase GIF illustrates the original v1.1.0 release branding.
+The v1.1.0 branding revision uses two approved 64U Manager logo files supplied by the project owner. The README uses the black-background original. The sidebar, About dialog and Linux launcher use the transparent original cropped to its visible bounds. The shared stylesheet displays the sidebar and About logos at 90% brightness while preserving the source pixels and alpha channel. The favicon and Windows executable icons use proportional reductions on transparent square canvases. The approved originals are `64UM_Logo.png` (SHA-256 `db021977fa7043ec2a37fd021291d23217f2fb537e33b1807144d3dddeb47749`) and `64UM_Logo_TB.png` (SHA-256 `f7dc30001a3640725ea2bee152a36c221598e5af879837caca808cf50342d56f`). The archived showcase GIF illustrates the original v1.1.0 release branding.
 
 The File Manager, floppy drive, hard drive, and REU icons are 64U Manager artwork. E64 served as a visual reference in 64U Manager development.
 

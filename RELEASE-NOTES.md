@@ -1,6 +1,6 @@
 # 64U Manager v1.1.0
 
-Clean public baseline from the v1.0.8 development line. Versions 1.0.0 through 1.0.7 were early development releases.
+Clean public baseline from the v1.0.8 development line. Versions 1.0.0 through 1.0.7 are retired early development releases.
 
 - Dashboard provides quick controls, Profiles and shortcuts for Remote Control and Remote Joystick.
 - Profiles use internal C64U SD storage. Restore applies selected session settings and verifies the result. Saved ROM Sets and per-program CFG files remain separate.
@@ -10,3 +10,9 @@ Clean public baseline from the v1.0.8 development line. Versions 1.0.0 through 1
 - Workshop glyphs use the licensed BESCII font and project-authored geometric marks. Both package builders validate the reviewed payload and required third-party notices before creating an archive.
 
 See [installation and upgrade instructions](INSTALL.md), [known limitations](KNOWN-LIMITATIONS.md), and [attribution](ATTRIBUTION.md).
+
+## Silver-and-blue branding revision
+
+The approved silver-and-blue artwork appears in the sidebar, About dialog, browser favicon, Linux launcher, Windows icons and repository README. The sidebar and About display the transparent artwork at 90% brightness. The screenshots and downloadable packages have been refreshed. The version remains 1.1.0, with no application functionality changes.
+
+The Windows installer passed integrity and package-content checks. Native Windows installation and launch testing remain outstanding.

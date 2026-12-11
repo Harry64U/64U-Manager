@@ -478,6 +478,7 @@ button:disabled { cursor: default; }
   background: #000;
   padding: 12px 16px;
 }
+:is(.brand, .about-brand) { filter: brightness(90%); }
 .brand {
   display: block;
   /* Make room for the controls on shorter screens before the sidebar needs to scroll. */
