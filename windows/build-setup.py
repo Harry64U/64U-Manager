@@ -43,8 +43,14 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             copy2(path, target)
         service = payload / '64UManagerService.exe'
+        resource_script = payload / 'windows' / 'branding.rc'
+        resource_script.write_text('1 ICON "64u-manager.ico"\n', encoding='ascii')
+        resource = Path(temporary) / 'branding.res'
+        run([str(options.zig.resolve()), 'rc', '/fo', str(resource), resource_script.name],
+            cwd=resource_script.parent, check=True)
+        resource_script.unlink()
         run([str(options.zig.resolve()), 'cc', '-target', 'x86_64-windows-gnu', '-Os', '-s',
-             '-Wl,--subsystem,windows', str(ROOT / 'windows/service.c'), '-ladvapi32',
+             '-Wl,--subsystem,windows', str(ROOT / 'windows/service.c'), str(resource), '-ladvapi32',
              '-o', str(service)], check=True)
         data = service.read_bytes()
         header, = unpack_from('<I', data, 60)

@@ -13,6 +13,7 @@ REQUIRED_ASSETS = {
     'Development/fonts/BESCII-LICENCE.txt',
     'Development/licenses/cc65-COPYRIGHT.txt',
     'Development/virtual-drive-companion.prg',
+    'windows/64u-manager.ico',
     'windows/licenses/MinGW-w64-COPYING.txt',
     'windows/licenses/MinGW-w64-DISCLAIMER.PD',
     'windows/licenses/NSIS-COPYRIGHT.txt',

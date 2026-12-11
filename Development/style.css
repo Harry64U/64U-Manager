@@ -764,7 +764,12 @@ button.destructive { --ui-control-accent: var(--warning-border); }
 }
 .about-product, .about-license { display: grid; gap: var(--ui-control-gap); }
 .about-content :is(h2, h3) { margin: 0; color: var(--heading-color); }
-.about-content h2 { font-size: var(--ui-brand-title-size); white-space: nowrap; }
+.about-brand {
+  display: block;
+  width: min(100%, 194px);
+  height: auto;
+  justify-self: center;
+}
 .about-version { font-size: var(--ui-section-title-size); }
 .about-content h3 { font-size: var(--ui-brand-subtitle-size); }
 .about-content p { color: var(--muted); }

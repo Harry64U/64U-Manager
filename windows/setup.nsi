@@ -4,6 +4,8 @@ SetCompressor zlib
 Name "64U Manager"
 OutFile "${OUTPUT}"
 InstallDir "$PROGRAMFILES64\64U Manager"
+Icon "${PAYLOAD}\windows\64u-manager.ico"
+UninstallIcon "${PAYLOAD}\windows\64u-manager.ico"
 RequestExecutionLevel admin
 ShowInstDetails show
 ShowUninstDetails show
@@ -52,6 +54,7 @@ Section "Install"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "DisplayIcon" "$INSTDIR\64UManagerService.exe,0"
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "NoModify" 1
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\64UManager" "NoRepair" 1
   IfErrors registration_failed

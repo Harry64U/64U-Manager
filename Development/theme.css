@@ -479,11 +479,12 @@ button:disabled { cursor: default; }
   padding: 12px 16px;
 }
 .brand {
-  filter: brightness(0.75);
   display: block;
   /* Make room for the controls on shorter screens before the sidebar needs to scroll. */
   width: min(100%, clamp(80px, calc((100dvh - 566px) * 227 / 171), 194px));
   height: auto;
+  aspect-ratio: 227 / 171;
+  object-fit: contain;
 }
 .sidebar small { display: block; color: var(--muted); font-size: var(--ui-sidebar-detail-size); margin-top: 3px; }
 .sidebar nav, .sidebar-footer {
