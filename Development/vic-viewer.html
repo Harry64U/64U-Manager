@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C64U Remote Control · 64U Manager</title>
+  <link rel="icon" href="icons/64u-manager-favicon.png" type="image/png">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="vic-viewer.css">
+  <script type="module" src="js/vic-viewer.js"></script>
+</head>
+<body class="vic-viewer">
+  <main class="drive-card" aria-labelledby="vic-title">
+    <header class="ui-dialog-panel-header ui-dialog-panel-header--inline-actions ui-dialog-panel-header--card">
+      <h1 id="vic-title">C64U Remote Control</h1>
+      <div class="dialog-actions vic-stream-only">
+        <select id="vic-transport" class="ui-action-button" aria-label="VIC video transport">
+          <option value="unicast">Unicast</option>
+          <option value="multicast" selected>Multicast</option>
+        </select>
+        <button class="ui-action-button" id="vic-keyboard" aria-pressed="false" disabled
+          title="With the display focused: Left Alt = Commodore, Esc = RUN/STOP, Pause or Page Up = RESTORE, Home = CLR/HOME">Keyboard OFF</button>
+        <button class="ui-action-button" id="vic-audio" aria-pressed="false" disabled
+          title="Stereo audio is available with Multicast">Audio OFF</button>
+        <label class="ui-labeled-field vic-volume" title="Playback volume">
+          <span>Volume</span> <input id="vic-volume" type="range" min="0" max="100" value="70" aria-label="Playback volume">
+        </label>
+        <button class="ui-action-button" id="vic-start">Start</button>
+        <button class="ui-action-button" id="vic-stop" disabled>Stop</button>
+      </div>
+    </header>
+    <div class="vic-viewer-content">
+      <div class="dialog-actions vic-joystick-controls">
+        <select id="vic-joystick-port" class="ui-action-button" aria-label="C64 joystick port">
+          <option value="1">Port 1</option>
+          <option value="2">Port 2</option>
+        </select>
+        <button class="ui-action-button" id="vic-joystick-toggle" aria-pressed="false">USB Joystick OFF</button>
+      </div>
+      <div class="vic-display">
+
+        <canvas tabindex="0" width="384" height="272" aria-label="Live C64U VIC display"></canvas>
+      </div>
+    </div>
+    <footer class="ui-panel-footer ui-panel-footer--centered">
+      <span id="vic-joystick-status" role="status"></span>
+      <span id="vic-audio-status" role="alert"></span>
+      <span id="vic-keyboard-status" role="alert"></span>
+      <span id="vic-status" role="status">Starting takes over native VIC video and stops the Debug stream.</span>
+    </footer>
+  </main>
+</body>
+</html>

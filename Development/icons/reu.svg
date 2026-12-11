@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.682943 -0.682943 33.365885 33.365885">
+  <defs>
+    <g id="memory-chip">
+      <rect width="6.5" height="11.45" rx=".65" fill="#101010"/>
+    </g>
+  </defs>
+  <path d="M1.2 .75h29.6A1.2 1.2 0 0 1 32 1.95V31.25H0V1.95A1.2 1.2 0 0 1 1.2 .75Z" fill="#005522"/>
+  <use href="#memory-chip" x="1.2" y="1.95"/>
+  <use href="#memory-chip" x="8.9" y="1.95"/>
+  <use href="#memory-chip" x="16.6" y="1.95"/>
+  <use href="#memory-chip" x="24.3" y="1.95"/>
+  <use href="#memory-chip" x="1.2" y="14.60"/>
+  <use href="#memory-chip" x="8.9" y="14.60"/>
+  <use href="#memory-chip" x="16.6" y="14.60"/>
+  <use href="#memory-chip" x="24.3" y="14.60"/>
+  <path d="M1.15 27.25v4M3.85 27.25v4M6.55 27.25v4M9.25 27.25v4M11.95 27.25v4M14.65 27.25v4M17.35 27.25v4M20.05 27.25v4M22.75 27.25v4M25.45 27.25v4M28.15 27.25v4M30.85 27.25v4" stroke="#D4AF37" stroke-width="1.25"/>
+</svg>

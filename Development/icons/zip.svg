@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.415913 1.906391 29.168175 29.168175">
+  <path d="M3.1 8H4.15L4.73 5.5875Q4.862 5.0375 5.44 5.0375H11.21Q11.788 5.0375 11.92 5.5875L12.5 8H28.9A1.1 1.1 0 0 1 30 9.1V27.95H2V9.1A1.1 1.1 0 0 1 3.1 8Z" fill="#E8B83E"/>
+  <g aria-label="ZIP" transform="translate(16 17.975) scale(1.25) translate(-16 -17.975)"
+     fill="#000000" fill-rule="evenodd">
+    <path transform="translate(8.55 13.975)" d="M0 0h5.4v1.45L2 6.4h3.4V8H0V6.55L3.4 1.6H0Z"/>
+    <path transform="translate(15.3 13.975)" d="M0 0h1.6v8H0Z"/>
+    <path transform="translate(11.25 1.975)" d="M7 20v-8h2.75c1.53 0 2.45.94 2.45 2.5s-.92 2.5-2.45 2.5H8.6v3ZM8.6 13.6v1.8h1.1c.58 0 .9-.31.9-.9s-.32-.9-.9-.9Z"/>
+  </g>
+</svg>

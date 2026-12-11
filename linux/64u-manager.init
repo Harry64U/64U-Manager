@@ -1,0 +1,37 @@
+#!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
+### BEGIN INIT INFO
+# Provides:          64u-manager
+# Required-Start:    $local_fs $network
+# Required-Stop:     $local_fs $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: 64U Manager localhost service
+### END INIT INFO
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+account=manager64u
+pidfile=/run/64u-manager.pid
+program=/opt/64U-Manager/Development/server.py
+python=$(readlink -f /usr/bin/python3)
+export C64U_MANAGER_SERVICE_STATE=/var/lib/64u-manager
+
+case "${1:-}" in
+    start)
+        if start-stop-daemon --status --pidfile "$pidfile" --user "$account" --exec "$python"; then
+            exit 0
+        fi
+        start-stop-daemon --start --quiet --background --make-pidfile --pidfile "$pidfile" \
+            --chuid "$account" --umask 077 --chdir /opt/64U-Manager/Development \
+            --startas "$python" -- -B "$program"
+        ;;
+    stop)
+        # No KILL fallback. Wait for the verified dedicated account's process.
+        start-stop-daemon --stop --quiet --oknodo --retry TERM/forever/1 \
+            --pidfile "$pidfile" --user "$account" --exec "$python"
+        rm -f -- "$pidfile"
+        ;;
+    restart|force-reload) "$0" stop && "$0" start ;;
+    status) start-stop-daemon --status --pidfile "$pidfile" --user "$account" --exec "$python" ;;
+    *) echo "Usage: $0 {start|stop|restart|status}" >&2; exit 2 ;;
+esac

@@ -1,0 +1,72 @@
+--- service.c
++++ service.c
+@@ -3,6 +3,7 @@
+ #include <conio.h>
+ #include <string.h>
+ #include "uci.h"
++#include "screen.h"
+ 
+ #if SLOT_SIZE < 16384u || SLOT_SIZE > 32768u || MAIL_BASE < 16384u || MAIL_BASE + SLOT_SIZE != 49152u
+ #error Invalid mailbox memory layout
+@@ -744,21 +745,23 @@
+ int main(void)
+ {
+     unsigned expected = 1;
+-    unsigned char op, result;
++    unsigned char op, result, updating = 0, failed = 0;
+     unsigned char old_background = bgcolor(COLOR_BLACK);
+     unsigned char old_border = bordercolor(COLOR_BLACK);
+     unsigned char old_text = textcolor(COLOR_WHITE);
+     memset((void *)MAILBOX, 0, DATA);
+     clrscr();
++    service_screen();
+     if (!uci_present() || !named(DOS_CD, scope) || !file_absent(restore_file) || !preserve_reu()) {
++        service_status(UPDATE_FAILED);
+         bgcolor(old_background);
+         bordercolor(old_border);
+         textcolor(old_text);
+-        cputs("C64UE SERVICE: UCI, REU OR SD DIRECTORY UNAVAILABLE.\r\n");
++        use_uppercase_graphics();
++        clrscr();
+         return 1;
+     }
+     memcpy((void *)MAILBOX, "cue4", 4);
+-    cputs("C64UE REU MAILBOX SERVICE\r\nQ: CLOSE FILES AND RETURN TO BASIC\r\n");
+     publish_profile();
+     MAILBOX[STATE] = READY;
+     for (;;) {
+@@ -768,6 +771,10 @@
+             continue;
+         MAILBOX[STATE] = BUSY;
+         op = MAILBOX[OPCODE];
++        if (op == CHDIR && !updating) {
++            service_status(UPDATING);
++            updating = 1;
++        }
+         output = 0;
+         MAILBOX[11] = 0;
+         if (read16(SEQUENCE) != expected)
+@@ -776,6 +783,8 @@
+             ++expected;
+             result = dispatch(op, read16(LENGTH));
+         }
++        if ((op == CHDIR || op == STOP) && result != OK)
++            failed = 1;
+         put16(LENGTH, output);
+         MAILBOX[RESULT] = result;
+         publish_profile();
+@@ -783,11 +792,12 @@
+             break;
+         MAILBOX[STATE] = REPLY;
+     }
+-    clrscr();
++    service_status(failed ? UPDATE_FAILED : UPDATED);
+     bgcolor(old_background);
+     bordercolor(old_border);
+     textcolor(old_text);
+-    cputs("C64UE SERVICE STOPPED\r\n");
++    use_uppercase_graphics();
++    clrscr();
+     /* The stock launcher accepts an empty BASIC prompt after returning control. */
+     *(volatile unsigned *)0x0801 = 0;
+     *(volatile unsigned *)0x002d = 0x0803;

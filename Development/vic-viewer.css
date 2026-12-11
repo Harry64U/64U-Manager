@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: CC0-1.0 */
+body.vic-viewer {
+  display: block;
+  padding: var(--ui-panel-padding);
+  --page-accent: var(--ui-screen-settings-accent, var(--ui-configuration-accent));
+  --heading-color: var(--page-accent);
+}
+.vic-viewer > main {
+  border: var(--ui-major-border);
+  block-size: 100%;
+  max-inline-size: none;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.vic-viewer h1 { font-size: var(--ui-section-title-size); }
+.vic-viewer .ui-dialog-panel-header {
+  min-block-size: 0;
+  padding-block: var(--ui-panel-gap);
+}
+#vic-transport {
+  --ui-action-width: calc(var(--ui-header-action-width) + 2 * var(--ui-button-gap-inline));
+}
+.vic-display {
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: #000;
+}
+.vic-display canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: pixelated;
+}
+#vic-keyboard { --ui-action-width: calc(var(--ui-header-action-width) + 4ch); }
+.vic-display canvas:focus-visible {
+  outline: 1px solid var(--page-accent);
+  outline-offset: -1px;
+}
+#vic-keyboard-status:empty { display: none; }
+
+.vic-viewer .dialog-actions { flex-wrap: wrap; }
+#vic-audio { --ui-action-width: calc(var(--ui-header-action-width) + 1ch); }
+.vic-volume { block-size: var(--ui-field-height); }
+.vic-volume > input { flex: none; inline-size: 65px; accent-color: var(--page-accent); }
+#vic-audio-status:empty { display: none; }
+
+.vic-viewer-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  row-gap: var(--ui-panel-gap);
+}
+.vic-joystick-only .vic-display,
+.vic-joystick-only .vic-stream-only,
+#vic-joystick-status:empty { display: none; }
+#vic-joystick-toggle { --ui-action-width: calc(var(--ui-header-action-width) + 9ch); }
+
+body.vic-joystick-only {
+  display: grid;
+  grid-template: auto / minmax(0, 1fr);
+  align-content: safe center;
+  padding: var(--ui-panel-stack-gap) var(--ui-panel-row-gap);
+}
+.vic-joystick-only > main {
+  --ui-panel-padding-block: var(--ui-panel-stack-gap);
+  block-size: auto;
+  grid-template-rows: auto auto auto;
+  row-gap: var(--ui-panel-stack-gap);
+}
+.vic-joystick-only .ui-dialog-panel-header {
+  justify-content: center;
+  padding-block: var(--ui-panel-stack-gap);
+}
+.vic-joystick-only .vic-viewer-content { grid-template-rows: auto; }
+.vic-joystick-only .vic-joystick-controls { justify-content: center; }
+.vic-joystick-only #vic-joystick-port { padding-inline-start: calc(var(--ui-control-padding-inline) + 1ch); }
+.vic-joystick-only .ui-panel-footer {
+  min-block-size: 0;
+  padding-block: var(--ui-panel-stack-gap);
+}
+.vic-joystick-only .ui-panel-footer:has(#vic-joystick-status:empty) { display: none; }
+.vic-joystick-only #vic-joystick-status { overflow-wrap: anywhere; }
