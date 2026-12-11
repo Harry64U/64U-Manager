@@ -20,3 +20,7 @@ The Windows installer passed integrity and package-content checks. Native Window
 ### Compact icons
 
 The browser favicons and desktop and Windows installer icons now use the silver 64U lettering and blue divider on transparent square canvases. Firefox receives separate 16px and 32px browser icons. The full sidebar and About logos still display at 90% brightness.
+
+### Firefox bookmark icon
+
+The default `/favicon.ico` now contains the approved 16px and 32px icons. Favicon responses permit storage with revalidation so Firefox can save the same icon for bookmarks.

@@ -9,6 +9,7 @@ MANIFEST = 'release-files.json'
 PAYLOAD_DIRECTORIES = ('Development', 'linux', 'windows', 'screenshots')
 REPOSITORY_ONLY_FILES = {'screenshots/64U-Manager-v1.1.0.gif'}
 REQUIRED_ASSETS = {
+    'Development/favicon.ico',
     'Development/fonts/Bescii-Mono.woff2',
     'Development/fonts/BESCII-LICENCE.txt',
     'Development/licenses/cc65-COPYRIGHT.txt',

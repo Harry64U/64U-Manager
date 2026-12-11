@@ -854,7 +854,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(403)
             return False
         path = urlsplit(self.path).path
-        allowed = {'/', '/index.html', '/style.css', '/theme.css', '/icons/64u-manager-logo.png', '/icons/64u-manager-favicon.png', '/icons/64u-manager-favicon-16.png'}
+        allowed = {'/', '/index.html', '/favicon.ico', '/style.css', '/theme.css', '/icons/64u-manager-logo.png', '/icons/64u-manager-favicon.png', '/icons/64u-manager-favicon-16.png'}
         allowed.update(('/vic-viewer.html', '/vic-viewer.css', '/fonts/Bescii-Mono.woff2'))
         allowed.update('/js/' + item.name for item in (ROOT / 'js').glob('*.js'))
         allowed.update('/icons/' + item.name for item in (ROOT / 'icons').glob('*.svg'))
@@ -864,7 +864,11 @@ class Handler(SimpleHTTPRequestHandler):
         return True
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-store')
+        path = urlsplit(self.path).path
+        favicon = path in {'/favicon.ico', '/icons/64u-manager-favicon.png',
+                           '/icons/64u-manager-favicon-16.png'}
+        # Firefox persists bookmark icons only when the response permits storage.
+        self.send_header('Cache-Control', 'no-cache' if favicon else 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         super().end_headers()
 
