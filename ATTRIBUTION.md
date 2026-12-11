@@ -14,6 +14,8 @@ The File Manager, floppy drive, hard drive, and REU icons are 64U Manager artwor
 
 The v1.1.0 screenshots use synthetic filenames, settings and device identifiers. The demonstration print page was drawn for these screenshots. The screenshots were captured from this version’s browser interface using its corrected BESCII font.
 
+The v1.1.0 animated showcase was supplied by the project owner. It uses the approved v1.1.0 demonstration screens and project branding. The original GIF is published in the repository for the README and is excluded from the Linux and Windows installation packages.
+
 ## Dependencies and device interfaces
 
 - The bundled Virtual Hard Drive utility is built from the original C64UE mailbox and screen code. It links the cc65 C64 runtime. The runtime retains its [cc65 copyright and license notices](Development/licenses/cc65-COPYRIGHT.txt).

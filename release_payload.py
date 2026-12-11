@@ -7,6 +7,7 @@ from pathlib import PurePosixPath
 
 MANIFEST = 'release-files.json'
 PAYLOAD_DIRECTORIES = ('Development', 'linux', 'windows', 'screenshots')
+REPOSITORY_ONLY_FILES = {'screenshots/64U-Manager-v1.1.0.gif'}
 REQUIRED_ASSETS = {
     'Development/fonts/Bescii-Mono.woff2',
     'Development/fonts/BESCII-LICENCE.txt',
@@ -31,6 +32,8 @@ def approved_payload(root, *, include_linux=True):
     if (root / MANIFEST).is_symlink():
         raise ValueError('The release manifest cannot be a symlink.')
     entries = json.loads((root / MANIFEST).read_text(encoding='utf-8'))
+    if REPOSITORY_ONLY_FILES.intersection(entries):
+        raise ValueError('Repository-only artwork cannot be included in installers.')
     if not REQUIRED_FILES.issubset(entries):
         raise ValueError('The release manifest is missing a required file or notice.')
     directories = PAYLOAD_DIRECTORIES if include_linux else tuple(
@@ -44,6 +47,8 @@ def approved_payload(root, *, include_linux=True):
             if path.is_symlink():
                 raise ValueError(f'Release payload contains symlink: {rel}')
             if path.is_dir() or '__pycache__' in rel.parts or path.suffix in {'.pyc', '.pyo'}:
+                continue
+            if rel.as_posix() in REPOSITORY_ONLY_FILES and path.is_file():
                 continue
             if rel.as_posix() not in entries:
                 raise ValueError(f'Unapproved release file: {rel}')
