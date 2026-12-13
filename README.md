@@ -6,6 +6,8 @@
 
 64U Manager is an independent browser-based application for Linux and Windows that manages a Commodore 64 Ultimate. It runs a local Python server and opens its interface in your browser. It uses the device’s native REST and FTP services. Setup takes place on the PC and requires no C64U software installation or firmware changes.
 
+[Download 64U Manager](https://github.com/Harry64U/64U-Manager/releases/latest) · [Documentation](#documentation) · [Reddit Community](https://www.reddit.com/r/64UManager/)
+
 <p align="center">
   <img src="screenshots/64U-Manager-v1.1.0-Silver-Blue-Showcase.gif" alt="Animated showcase of 64U Manager v1.1.0" width="100%">
 </p>
@@ -50,6 +52,20 @@ Captured in Firefox at 120% zoom with demonstration data. The sample print job i
 ## Public domain dedication
 
 The project owner dedicates the original project-owned 64U Manager source code, artwork, and documentation to the public domain under [CC0 1.0 Universal](LICENSE). Eligible source files carry the SPDX identifier `CC0-1.0`. Third-party material remains subject to its own terms, and trademark rights remain with their respective owners. See [Attribution](ATTRIBUTION.md) for details.
+
+## Community & Support
+
+Join the official [64U Manager Reddit Community](https://www.reddit.com/r/64UManager/) for:
+
+- Release announcements
+- Technical support
+- Bug reports
+- Feature requests
+- Tips and tutorials
+- Hardware compatibility testing
+- General discussion
+
+Feedback and suggestions are always welcome.
 
 ## Documentation
 
