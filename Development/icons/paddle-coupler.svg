@@ -1,0 +1,41 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg width="840" height="265" preserveAspectRatio="xMinYMin meet" viewBox="0 0 840 265" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>Mechanical coupling    /    Side view</title>
+	
+	<clipPath id="clip">
+		<rect x="0" y="0" width="840" height="265"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-265)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="840" height="265" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<rect x="0" y="217" width="840" height="48" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="22" y="233" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 22px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,466) scale(1,-1)">Mechanical coupling    /    Side view</text>
+			<rect x="40" y="27" width="760" height="20" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<polyline points="55 117, 785 117" style="stroke: rgb(7%,33%,60%); stroke-linecap: butt; stroke-width: 1; fill: None; fill-rule: evenodd;"/>
+			<rect x="175" y="104" width="490" height="26" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="177" y="121" width="487" height="5" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="194" y="47" width="22" height="128" rx="2" ry="2" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<rect x="168" y="47" width="74" height="10" rx="2" ry="2" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="177" y="91" width="56" height="52" rx="5" ry="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="624" y="47" width="22" height="128" rx="2" ry="2" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<rect x="598" y="47" width="74" height="10" rx="2" ry="2" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="607" y="91" width="56" height="52" rx="5" ry="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="68" y="67" width="117" height="100" rx="10" ry="10" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<rect x="73" y="155" width="107" height="7" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<text x="96.5810546875" y="119" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,238) scale(1,-1)">Pot 1</text>
+			<text x="85.1796875" y="94" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,188) scale(1,-1)">Reference</text>
+			<rect x="655" y="67" width="117" height="100" rx="10" ry="10" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<rect x="660" y="155" width="107" height="7" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<text x="683.5810546875" y="119" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,238) scale(1,-1)">Pot 2</text>
+			<text x="691.75390625" y="94" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,188) scale(1,-1)">CX30</text>
+			<rect x="346" y="75" width="148" height="84" rx="6" ry="6" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<circle cx="368" cy="141" r="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<polyline points="363 141, 373 141" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2; fill: None; fill-rule: evenodd;"/>
+			<circle cx="472" cy="141" r="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<polyline points="467 141, 477 141" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2; fill: None; fill-rule: evenodd;"/>
+			<polyline points="420 159, 420 75" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 2; fill: None; fill-rule: evenodd;"/>
+			<text x="293.54052734375" y="183" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,366) scale(1,-1)">Shaft coupler   ·   1 to 1</text>
+			<text x="371.3828125" y="8" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,16) scale(1,-1)">Fixed base</text>
+		</g>
+	</g>
+</svg>

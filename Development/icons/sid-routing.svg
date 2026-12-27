@@ -1,0 +1,45 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg width="840" height="346" preserveAspectRatio="xMinYMin meet" viewBox="0 0 840 346" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>Multi-SID    /    Eight addresses, two independently mixed groups</title>
+	
+	<clipPath id="clip">
+		<rect x="0" y="0" width="840" height="346"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-346)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="840" height="346" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<rect x="0" y="298" width="840" height="48" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="22" y="314" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 22px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,628) scale(1,-1)">Multi-SID    /    Eight addresses, two independently mixed groups</text>
+			<text x="31.196044921875" y="264" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,528) scale(1,-1)">Player addresses</text>
+			<text x="330.528076171875" y="264" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,528) scale(1,-1)">Sound engine</text>
+			<text x="626.028076171875" y="264" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,528) scale(1,-1)">Audio Mixer</text>
+			<rect x="22" y="158" width="220" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="310" y="158" width="186" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="570" y="158" width="248" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="50.1181640625" y="210" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,420) scale(1,-1)">$D400    $D480</text>
+			<text x="50.1181640625" y="181" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,362) scale(1,-1)">$D500    $D580</text>
+			<text x="353.5810546875" y="210" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,420) scale(1,-1)">UltiSID 1</text>
+			<text x="346.9169921875" y="182" style="font-family: DejaVu Sans,sans-serif; font-size: 18px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,364) scale(1,-1)">4 × 3 voices</text>
+			<text x="649.9814453125" y="210" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,420) scale(1,-1)">Pan left</text>
+			<text x="621.9326171875" y="182" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,364) scale(1,-1)">One shared level</text>
+			<polyline points="250 201, 292 201" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="285 209, 300 201, 285 193" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<polyline points="505 201, 547 201" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="540 209, 555 201, 540 193" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<rect x="22" y="55" width="220" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="310" y="55" width="186" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="570" y="55" width="248" height="86" rx="9" ry="9" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="49.3759765625" y="107" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,214) scale(1,-1)">$D420    $D4A0</text>
+			<text x="49.3759765625" y="78" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,156) scale(1,-1)">$D520    $D5A0</text>
+			<text x="353.5810546875" y="107" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,214) scale(1,-1)">UltiSID 2</text>
+			<text x="346.9169921875" y="79" style="font-family: DejaVu Sans,sans-serif; font-size: 18px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,158) scale(1,-1)">4 × 3 voices</text>
+			<text x="641.9052734375" y="107" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 20px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,214) scale(1,-1)">Pan right</text>
+			<text x="621.9326171875" y="79" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,158) scale(1,-1)">One shared level</text>
+			<polyline points="250 98, 292 98" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="285 106, 300 98, 285 90" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<polyline points="505 98, 547 98" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="540 106, 555 98, 540 90" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<text x="72.9296875" y="20" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,40) scale(1,-1)">Example split A7 / A8   ·   Stereo output   ·   The built-in speaker cannot separate sides</text>
+		</g>
+	</g>
+</svg>

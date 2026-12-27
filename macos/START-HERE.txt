@@ -1,0 +1,18 @@
+64U Manager 1.1.2 • Experimental macOS source kit
+Linux · Windows · macOS (Experimental)
+
+Intel and Apple silicon are test targets. Neither has passed physical Mac verification.
+Please share successful installations and problems using the feedback guide. Never send private files.
+
+1. Compare the ZIP's SHA-256 with the value supplied separately by the project.
+   In Terminal type shasum -a 256 followed by a space, drag the ZIP in and press Return.
+   Stop if the checksum differs or you cannot confirm the source.
+2. Read macos/README.md for your processor and Python requirements.
+3. Run macos/Diagnostic.command if permitted. Review the local text report.
+4. Double-click macos/Install.command. Do not use sudo or change security settings.
+   If macOS blocks the kit, stop and report the warning. This is a useful test result.
+5. Open macos/VOLUNTEER-TESTS.md. Start offline. Leave unavailable tests untested.
+   Include your macOS version and processor type. Remove personal details first.
+
+No purchase, paid membership or subscription is required. Stop if asked to pay.
+We welcome successful results, blocked installations and unexpected behavior.

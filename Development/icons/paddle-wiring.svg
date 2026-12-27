@@ -1,0 +1,50 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg width="840" height="490" preserveAspectRatio="xMinYMin meet" viewBox="0 0 840 490" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>Paddle fixture    /    Two independent resistance measurements</title>
+	
+	<clipPath id="clip">
+		<rect x="0" y="0" width="840" height="490"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-490)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="840" height="490" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<rect x="0" y="442" width="840" height="48" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="22" y="458" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 22px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,916) scale(1,-1)">Paddle fixture    /    Two independent resistance measurements</text>
+			<text x="53.100341796875" y="407" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(65%,21%,10%); stroke:none;" transform="translate(0,814) scale(1,-1)">Pin 7</text>
+			<text x="56.09814453125" y="384" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 18px;fill: rgb(65%,21%,10%); stroke:none;" transform="translate(0,768) scale(1,-1)">+5 V</text>
+			<polyline points="62 371, 98 371" style="stroke: rgb(65%,21%,10%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polyline points="80 371, 80 208, 230 208" style="stroke: rgb(65%,21%,10%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polyline points="80 340, 230 340" style="stroke: rgb(65%,21%,10%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<circle cx="80" cy="340" r="5" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(65%,21%,10%); fill-rule: evenodd;"/>
+			<text x="188" y="376" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 18px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,752) scale(1,-1)">RV1   ·   Linear reference   ·   470 kΩ nominal</text>
+			<polyline points="230 340, 248 340, 254 353, 266 327, 278 353, 290 327, 302 353, 314 327, 326 353, 338 327, 350 353, 362 327, 374 353, 386 327, 392 340, 435 340" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<circle cx="230" cy="340" r="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="435" cy="340" r="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="456" y="334" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,668) scale(1,-1)">Unused end</text>
+			<polyline points="320 321, 320 284, 652 284" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="320 339, 313 319, 327 319" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<circle cx="652" cy="284" r="5" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="342" y="294" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,588) scale(1,-1)">Wiper</text>
+			<text x="670" y="277" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,554) scale(1,-1)">Pin 5   ·   POT Y</text>
+			<text x="188" y="244" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 18px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,488) scale(1,-1)">RV2   ·   CX30   ·   Measure your part</text>
+			<polyline points="230 208, 248 208, 254 221, 266 195, 278 221, 290 195, 302 221, 314 195, 326 221, 338 195, 350 221, 362 195, 374 221, 386 195, 392 208, 435 208" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<circle cx="230" cy="208" r="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="435" cy="208" r="5" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="456" y="202" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,404) scale(1,-1)">Unused end</text>
+			<polyline points="320 189, 320 152, 652 152" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polygon points="320 207, 313 187, 327 187" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<circle cx="652" cy="152" r="5" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="342" y="162" style="font-family: DejaVu Sans,sans-serif; font-size: 16px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,324) scale(1,-1)">Wiper</text>
+			<text x="670" y="145" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,290) scale(1,-1)">Pin 9   ·   POT X</text>
+			<polyline points="22 112, 818 112" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1; fill: None; fill-rule: evenodd;"/>
+			<text x="24" y="84" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 18px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,168) scale(1,-1)">Symbol key   ·   Separate from the wiring above</text>
+			<polyline points="26 40, 44 40, 51 52, 65 28, 79 52, 93 28, 107 52, 114 40, 132 40" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<text x="148" y="34" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,68) scale(1,-1)">Fixed resistor</text>
+			<polyline points="360 62, 360 38" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polyline points="340 38, 380 38" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polyline points="347 30, 373 30" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<polyline points="354 22, 366 22" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 3; fill: None; fill-rule: evenodd;"/>
+			<text x="396" y="34" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,68) scale(1,-1)">Pin 8   ·   Ground   ·   Leave disconnected</text>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,191 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg width="840" height="514" preserveAspectRatio="xMinYMin meet" viewBox="0 0 840 514" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>DE-9    /    Hold the wider, five-contact edge at the top</title>
+	
+	<clipPath id="clip">
+		<rect x="0" y="0" width="840" height="514"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-514)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="840" height="514" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<rect x="0" y="466" width="840" height="48" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="22" y="482" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 22px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,964) scale(1,-1)">DE-9    /    Hold the wider, five-contact edge at the top</text>
+			<text x="88.91162109375" y="428" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,856) scale(1,-1)">Male   ·   computer pins</text>
+			<text x="125.69189453125" y="404" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,808) scale(1,-1)">Mating face   /   front</text>
+			<rect x="24" y="264" width="382" height="124" rx="12" ry="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="27" y="266" width="376" height="120" rx="10" ry="10" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<circle cx="51" cy="332" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="51" cy="332" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<circle cx="379" cy="332" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="379" cy="332" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<path d="M 98 385 L 332 385 C 344 385 348 378 346 368 L 333 284 C 331 275 327 271 317 271 L 113 271 C 103 271 99 275 97 284 L 84 368 C 82 378 86 385 98 385 Z " style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 103 381 L 327 381 C 339 381 343 374 341 364 L 328 288 C 326 279 322 275 312 275 L 118 275 C 108 275 104 279 102 288 L 89 364 C 87 374 91 381 103 381 Z " style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<circle cx="123.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="123.0" cy="347" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="121.0" cy="349" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="117.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">1</text>
+			<circle cx="169.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="169.0" cy="347" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="167.0" cy="349" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="163.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">2</text>
+			<circle cx="215.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="215.0" cy="347" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="213.0" cy="349" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="209.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">3</text>
+			<circle cx="261.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="261.0" cy="347" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="259.0" cy="349" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="255.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">4</text>
+			<circle cx="307.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="307.0" cy="347" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="305.0" cy="349" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="301.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">5</text>
+			<circle cx="146.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="146.0" cy="310" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="144.0" cy="312" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="140.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">6</text>
+			<circle cx="192.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="192.0" cy="310" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="190.0" cy="312" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="186.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">7</text>
+			<circle cx="238.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="238.0" cy="310" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="236.0" cy="312" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="232.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">8</text>
+			<circle cx="284.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="284.0" cy="310" r="8" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<circle cx="282.0" cy="312" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,94%,70%); fill-rule: evenodd;"/>
+			<text x="278.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">9</text>
+			<text x="498.91162109375" y="428" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,856) scale(1,-1)">Male   ·   computer pins</text>
+			<text x="541.30322265625" y="404" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,808) scale(1,-1)">Solder side   /   rear</text>
+			<rect x="434" y="264" width="382" height="124" rx="12" ry="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="437" y="266" width="376" height="120" rx="10" ry="10" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<circle cx="461" cy="332" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="461" cy="332" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<circle cx="789" cy="332" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="789" cy="332" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<path d="M 508 385 L 742 385 C 754 385 758 378 756 368 L 743 284 C 741 275 737 271 727 271 L 523 271 C 513 271 509 275 507 284 L 494 368 C 492 378 496 385 508 385 Z " style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 513 381 L 737 381 C 749 381 753 374 751 364 L 738 288 C 736 279 732 275 722 275 L 528 275 C 518 275 514 279 512 288 L 499 364 C 497 374 501 381 513 381 Z " style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<circle cx="533.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="525.0" y="338" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="528.0" y="343" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="527.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">5</text>
+			<circle cx="579.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="571.0" y="338" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="574.0" y="343" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="573.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">4</text>
+			<circle cx="625.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="617.0" y="338" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="620.0" y="343" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="619.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">3</text>
+			<circle cx="671.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="663.0" y="338" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="666.0" y="343" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="665.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">2</text>
+			<circle cx="717.0" cy="347" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="709.0" y="338" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="712.0" y="343" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="711.43359375" y="363" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,726) scale(1,-1)">1</text>
+			<circle cx="556.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="548.0" y="301" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="551.0" y="306" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="550.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">9</text>
+			<circle cx="602.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="594.0" y="301" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="597.0" y="306" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="596.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">8</text>
+			<circle cx="648.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="640.0" y="301" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="643.0" y="306" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="642.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">7</text>
+			<circle cx="694.0" cy="310" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="686.0" y="301" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="689.0" y="306" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="688.43359375" y="279" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,558) scale(1,-1)">6</text>
+			<text x="79.98681640625" y="216" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,432) scale(1,-1)">Female   ·   cable sockets</text>
+			<text x="125.69189453125" y="192" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,384) scale(1,-1)">Mating face   /   front</text>
+			<rect x="24" y="52" width="382" height="124" rx="12" ry="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="27" y="54" width="376" height="120" rx="10" ry="10" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<circle cx="51" cy="120" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="51" cy="120" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<circle cx="379" cy="120" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="379" cy="120" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<path d="M 98 173 L 332 173 C 344 173 348 166 346 156 L 333 72 C 331 63 327 59 317 59 L 113 59 C 103 59 99 63 97 72 L 84 156 C 82 166 86 173 98 173 Z " style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 103 169 L 327 169 C 339 169 343 162 341 152 L 328 76 C 326 67 322 63 312 63 L 118 63 C 108 63 104 67 102 76 L 89 152 C 87 162 91 169 103 169 Z " style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<circle cx="123.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="123.0" cy="135" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="117.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">5</text>
+			<circle cx="169.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="169.0" cy="135" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="163.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">4</text>
+			<circle cx="215.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="215.0" cy="135" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="209.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">3</text>
+			<circle cx="261.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="261.0" cy="135" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="255.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">2</text>
+			<circle cx="307.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="307.0" cy="135" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="301.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">1</text>
+			<circle cx="146.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="146.0" cy="98" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="140.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">9</text>
+			<circle cx="192.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="192.0" cy="98" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="186.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">8</text>
+			<circle cx="238.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="238.0" cy="98" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="232.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">7</text>
+			<circle cx="284.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<circle cx="284.0" cy="98" r="9" style="stroke: rgb(95%,73%,33%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<text x="278.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">6</text>
+			<text x="489.98681640625" y="216" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 19px;fill: rgb(7%,33%,60%); stroke:none;" transform="translate(0,432) scale(1,-1)">Female   ·   cable sockets</text>
+			<text x="541.30322265625" y="192" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,384) scale(1,-1)">Solder side   /   rear</text>
+			<rect x="434" y="52" width="382" height="124" rx="12" ry="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<rect x="437" y="54" width="376" height="120" rx="10" ry="10" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(88%,91%,94%); fill-rule: evenodd;"/>
+			<circle cx="461" cy="120" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="461" cy="120" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<circle cx="789" cy="120" r="17" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(60%,67%,74%); fill-rule: evenodd;"/>
+			<circle cx="789" cy="120" r="12" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(96%,97%,98%); fill-rule: evenodd;"/>
+			<path d="M 508 173 L 742 173 C 754 173 758 166 756 156 L 743 72 C 741 63 737 59 727 59 L 523 59 C 513 59 509 63 507 72 L 494 156 C 492 166 496 173 508 173 Z " style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 513 169 L 737 169 C 749 169 753 162 751 152 L 738 76 C 736 67 732 63 722 63 L 528 63 C 518 63 514 67 512 76 L 499 152 C 497 162 501 169 513 169 Z " style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,14%,24%); fill-rule: evenodd;"/>
+			<circle cx="533.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="525.0" y="126" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="528.0" y="131" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="527.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">1</text>
+			<circle cx="579.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="571.0" y="126" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="574.0" y="131" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="573.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">2</text>
+			<circle cx="625.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="617.0" y="126" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="620.0" y="131" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="619.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">3</text>
+			<circle cx="671.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="663.0" y="126" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="666.0" y="131" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="665.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">4</text>
+			<circle cx="717.0" cy="135" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="709.0" y="126" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="712.0" y="131" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="711.43359375" y="151" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,302) scale(1,-1)">5</text>
+			<circle cx="556.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="548.0" y="89" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="551.0" y="94" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="550.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">6</text>
+			<circle cx="602.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="594.0" y="89" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="597.0" y="94" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="596.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">7</text>
+			<circle cx="648.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="640.0" y="89" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="643.0" y="94" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="642.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">8</text>
+			<circle cx="694.0" cy="98" r="13" style="stroke: rgb(60%,67%,74%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(27%,36%,45%); fill-rule: evenodd;"/>
+			<rect x="686.0" y="89" width="16.0" height="18" rx="3" ry="3" style="stroke: rgb(7%,14%,24%); stroke-linecap: butt; stroke-width: 1.7; fill: rgb(95%,73%,33%); fill-rule: evenodd;"/>
+			<rect x="689.0" y="94" width="10.0" height="11" rx="2" ry="2" style="stroke: none; stroke-linecap: butt; stroke-width: 1.7; fill: rgb(40%,27%,11%); fill-rule: evenodd;"/>
+			<text x="688.43359375" y="67" style="font-family: DejaVu Sans,sans-serif;font-weight:bold; font-size: 16px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,134) scale(1,-1)">9</text>
+			<text x="89.197265625" y="17" style="font-family: DejaVu Sans,sans-serif; font-size: 17px;fill: rgb(7%,14%,24%); stroke:none;" transform="translate(0,34) scale(1,-1)">Front and rear are mirror images. Check the tiny numbers on your connector.</text>
+		</g>
+	</g>
+</svg>
